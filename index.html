@@ -3011,139 +3011,376 @@ window.KD23333_GAMES.game3 = function (root, opts) {
 };
 
 
-/* Oefening 4 (v0.3): Revisie toetsen, tijdslot-planning & realistische coaching (P2-K1-W1/W4, p. 20-22) */
+/* Oefening 4 (v0.4 · Ronde 3): Geïllustreerde montagetekening met uitvoerende monteur Sam,
+   zichtbaar revisieconflict, veilig herstel & hertest, werk herverdelen op planbord & gericht coachen
+   (P2-K1-W1/W4, p. 20–22 · profiel 25835 met monteur 25350 · uitsluitend fictief digitaal montagebord) */
 window.KD23333_GAMES = window.KD23333_GAMES || {};
 window.KD23333_GAMES.game4 = function (root, opts) {
   'use strict';
   const U = window.KD23333;
 
   const BLOCKS = [
-    { id: 1, label: 'Blok 1 (08:00–10:00)' },
-    { id: 2, label: 'Blok 2 (10:00–11:30)' },
-    { id: 3, label: 'Blok 3 (11:30–13:00)' }
+    { id: 1, short: 'B1', label: 'Blok 1 (08–10)' },
+    { id: 2, short: 'B2', label: 'Blok 2 (10–11:30)' },
+    { id: 3, short: 'B3', label: 'Blok 3 (11:30–13)' }
   ];
 
   const VARIANTS = [
     {
       code: 'Variant A · Renovatiewoning E-03',
-      boardTag: 'REVISIEBORD · WONING E-03',
-      brief: 'Eerste monteur woning (P2, 25835) bij woning E-03: test de fout in Rev. 0, kies en toets de enige juiste revisieroute op het bord, plan 4 taken op rol én tijdblok vóór de stukadoor (11:30) komt en coach Sam (P1).',
+      boardTag: 'MONTAGETEKENING · E-03',
+      layout: 'blue-bottom', // Blauw onderaan, Kastzone linksboven -> route-top is enige vrije route
+      brief: 'Eerste monteur (P2, 25835) in woning E-03: laat Sam (P1) Rev. 0 uitvoeren op de montagetekening, los het zichtbare revisieconflict veilig op (VEILIG → hertest), herverdeel het foutieve werkplan vóór de stukadoor (11:30) en coach Sam bij clip D2.',
+      thirdShort: 'STUKADOOR: BLOK 3',
       thirdLabel: 'Stukadoor start in Blok 3 (11:30) op Wand 1',
       thirdBlock: 3,
-      revFaultDesc: 'Tekening Rev. 0 stuurt het Oranje-spoor dwars door Sperzone Z1.',
+      p1UnavailableBlock3: false,
+      revFaultDesc: 'Rev. 0 stuurt het Oranje-spoor dwars door Sperzone Z1.',
       revOptions: [
-        { id: 'route-top',  mode: 'top',  text: 'Bovenlangs om Sperzone Z1 heen leiden via vrije bovenstrook en revisie doorgeven', ok: true },
-        { id: 'route-low',  mode: 'low',  text: 'Kortere omleiding onderlangs Sperzone Z1 direct langs het onderste Blauw-spoor leggen', ok: false,
-          failMsg: 'Zichtbaar gevolg (loep): omleiding onderlangs raakt het Blauw-spoor direct (0 tussenvakken vrij). Kies een route met voldoende scheidingsafstand.' },
-        { id: 'route-kast', mode: 'kast', text: 'Omleiding links langs de vaste kastzone met verplaatste tussenafsluiter achter de kast', ok: false,
-          failMsg: 'Zichtbaar gevolg (loep): tussenafsluiter komt achter de vaste kastzone en is niet bedienbaar voor onderhoud.' }
+        { id: 'route-top',  mode: 'top',  short: 'Bovenlangs', ok: true,
+          text: 'Bovenlangs Sperzone Z1 via vrije bovenstrook met bereikbare afsluiter' },
+        { id: 'route-low',  mode: 'low',  short: 'Onderlangs', ok: false,
+          text: 'Kortere omleiding onderlangs Sperzone Z1 langs het onderste Blauw-spoor',
+          failTitle: 'AFSTANDSCONFLICT',
+          failSub: '0 vakken naast Blauw',
+          samStopMsg: 'Stop! Onderlangs raakt Oranje het Blauw-spoor (0 vakken vrij).',
+          failMsg: 'Zichtbaar conflict in het werkbeeld: Sam loopt vast onderlangs — 0 tussenvakken naast Blauw (min. 1 vak vrij).' },
+        { id: 'route-kast', mode: 'kast', short: 'Langs kast', ok: false,
+          text: 'Omleiding links door de vaste kastzone met afsluiter achter het paneel',
+          failTitle: 'BEREIKBAARHEID',
+          failSub: 'Afsluiter achter Kast',
+          samStopMsg: 'Stop! De afsluiter valt achter de vaste kastzone.',
+          failMsg: 'Zichtbaar conflict in het werkbeeld: Sam kan de afsluiter achter de vaste kastzone niet bedienbaar opleveren.' }
       ],
       tasks: [
-        { id: 't1', name: 'Revisietekening toetsen & doorgeven',        reqRole: 'P2', mustBeforeThird: true,  reqOrder: 1 },
-        { id: 't2', name: 'Wand 1: routes uitzetten & modules koppelen',reqRole: 'P1', mustBeforeThird: true,  reqOrder: 1 },
-        { id: 't3', name: 'Wand 1: eindcontrole testkaart & stukadoor', reqRole: 'P2', mustBeforeThird: true,  reqOrder: 2, afterTask: 't2' },
-        { id: 't4', name: 'Wand 2: beugelclips plaatsen & ordenen',     reqRole: 'P1', mustBeforeThird: false, reqOrder: 3 }
+        { id: 't1', name: 'Revisietekening toetsen & doorgeven',     reqRole: 'P2', mustBeforeThird: true,  initRole: 'P1', initBlock: 1 },
+        { id: 't2', name: 'Wand 1: tracé uitzetten & koppelen',      reqRole: 'P1', mustBeforeThird: true,  initRole: 'P1', initBlock: 2 },
+        { id: 't3', name: 'Wand 1: eindcontrole testkaart',          reqRole: 'P2', mustBeforeThird: true,  initRole: 'P2', initBlock: 3, afterTask: 't2' },
+        { id: 't4', name: 'Wand 2: beugelclips plaatsen & ordenen',  reqRole: 'P1', mustBeforeThird: false, initRole: 'P2', initBlock: 2 }
       ],
-      coachPrompt: 'Sam (P1, 25350): "Ik heb Wand 1 gekoppeld, maar ik twijfel of borgclip D2 strak genoeg zit en waarom we de bovenomleiding gebruiken." Wat is de beste begeleiding?',
+      coachSpotLabel: 'D2',
+      coachPrompt: 'Sam (P1, 25350) staat bij clip D2 op de tekening: "De bovenroute ligt erin, maar ik twijfel of clip D2 recht genoeg zit en waarom we niet korter onderlangs mochten." Hoe coach je Sam?',
       coachOptions: [
-        { id: 'c1', text: 'Loop 2 minuten samen langs D2, leg kort uit waarom de bovenroute zowel de Sperzone als Blauw vrijhoudt en laat Sam de clip zelf controleren en vastklikken.', ok: true,
-          reply: 'Sam: "Duidelijk! Ik zie nu het verschil en klik D2 meteen goed vast — bij Wand 2 let ik er zelf op."' },
-        { id: 'c2', text: 'Neem het zelf direct over om tijd te winnen vóór de stukadoor komt en vertel Sam aan het eind van de middag wat je hebt aangepast.', ok: false,
-          consequence: 'Wand 1 is snel klaar, maar Sam oefent het herstel niet zelf en groeit onvoldoende in zelfstandigheid (P2-K1-W4).' },
-        { id: 'c3', text: 'Stuur Sam zonder verdere uitleg terug naar de tekening met de opdracht het zelf uit te zoeken en pas te melden als hij klaar is.', ok: false,
-          consequence: 'Sam blijft onzeker over de borgclip en loopt vertraging op vóór de stukadoor om 11:30.' }
+        { id: 'c1', ok: true,
+          text: 'Loop 2 minuten samen langs D2, leg kort uit waarom bovenlangs zowel Sperzone als Blauw vrijhoudt en laat Sam clip D2 zelf controleren en vastklikken.',
+          reply: 'Sam: "Helder! Ik zie nu de scheiding met Blauw en klik D2 meteen goed vast — bij Wand 2 let ik er zelf op."' },
+        { id: 'c2', ok: false,
+          text: 'Neem het gereedschap direct over om tijd te winnen vóór de stukadoor en vertel Sam pas aan het eind van de dag wat je deed.',
+          consequence: 'Wand 1 is snel klaar, maar Sam leert de controle niet zelf uitvoeren en blijft onzeker bij Wand 2.' },
+        { id: 'c3', ok: false,
+          text: 'Stuur Sam zonder toelichting terug naar de routekaart met de opdracht het zelf uit te zoeken voordat hij zich weer meldt.',
+          consequence: 'Sam blijft twijfelen over clip D2 en verliest kostbare tijd vóór de stukadoor in Blok 3.' }
       ],
-      hintText: '1) Vergelijk de 3 revisieroutes visueel op het bord (alleen bovenlangs houdt zowel Sperzone, Kastzone als Blauw vrij). 2) Plan Revisie (P2) + Wand 1 koppelen (P1) in Blok 1, Eindcontrole (P2) in Blok 2 (vóór stukadoor in Blok 3!), en Wand 2 (P1) in Blok 2 of 3. 3) Coach Sam met korte uitleg én zelf laten uitvoeren.'
+      hintText: '1) Laat Sam Rev. 0 testen (TEST AAN). 2) Alleen Bovenlangs houdt Sperzone, Kastzone én Blauw vrij: zet de schakelaar op VEILIG (UIT), leg Rev. 1 vast, zet terug op TEST (AAN) en hertest. 3) Herverdeel: T1 (Jij P2 · B1), T2 (Sam P1 · B1), T3 (Jij P2 · B2, vóór stukadoor B3!), T4 (Sam P1 · B2 of B3). 4) Coach Sam met korte uitleg én zelf uitvoeren.'
     },
     {
       code: 'Variant B · Renovatiewoning E-11',
-      boardTag: 'REVISIEBORD · WONING E-11',
-      brief: 'Eerste monteur woning (P2, 25835) bij woning E-11: beoordeel 3 revisievoorstellen live op het bord, plan 4 taken op rol én tijdblok vóór de tegelzetter (Blok 3) op Wand 2 start en coach Sam.',
+      boardTag: 'MONTAGETEKENING · E-11',
+      layout: 'blue-top', // Blauw BOVENAAN, Kastzone rechtsonder -> route-low is nu de enige vrije route!
+      brief: 'Eerste monteur (P2, 25835) in woning E-11: let op de gewijzigde tekening (Blauw ligt nu bovenaan!). Laat Sam Rev. 0 testen, kies en hertest de juiste revisieroute veilig, herverdeel het werkplan vóór de tegelzetter (11:30) en coach Sam.',
+      thirdShort: 'TEGELZETTER: BLOK 3',
       thirdLabel: 'Tegelzetter start in Blok 3 (11:30) op Wand 2',
       thirdBlock: 3,
-      revFaultDesc: 'Tekening Rev. 0 plaatst de aansluiting dwars op Sperzone Z1.',
+      p1UnavailableBlock3: false,
+      revFaultDesc: 'Rev. 0 stuurt het Oranje-spoor dwars door Sperzone Z1 (Blauw ligt nu bovenaan!).',
       revOptions: [
-        { id: 'route-top',  mode: 'top',  text: 'Route via vrije bovenstrook om Sperzone Z1 heen met bereikbare afsluiter', ok: true },
-        { id: 'route-low',  mode: 'low',  text: 'Korte omleiding onder Sperzone Z1 door, direct tegen het Blauw-spoor aan', ok: false,
-          failMsg: 'Zichtbaar gevolg (loep): te krap op het Blauw-spoor (0 tussenvakken vrij).' },
-        { id: 'route-kast', mode: 'kast', text: 'Route achter de vaste kastzone langs om het spoor uit het zicht te houden', ok: false,
-          failMsg: 'Zichtbaar gevolg (loep): afsluiter valt achter de vaste kastzone en is niet bereikbaar.' }
+        { id: 'route-low',  mode: 'low',  short: 'Onderlangs', ok: true,
+          text: 'Onderlangs Sperzone Z1 via vrije onderstrook (links van de rechter kastzone) met bereikbare afsluiter' },
+        { id: 'route-top',  mode: 'top',  short: 'Bovenlangs', ok: false,
+          text: 'Bovenlangs Sperzone Z1 direct langs het bovenste Blauw-spoor leiden',
+          failTitle: 'AFSTANDSCONFLICT',
+          failSub: '0 vakken naast Blauw',
+          samStopMsg: 'Stop! Bovenlangs ligt het Blauw-spoor — 0 tussenvakken vrij!',
+          failMsg: 'Zichtbaar conflict in het werkbeeld: in woning E-11 ligt Blauw bovenaan, waardoor bovenlangs 0 tussenvakken overhoudt.' },
+        { id: 'route-kast', mode: 'kast', short: 'Langs kast', ok: false,
+          text: 'Doorlopend onderlangs rechts achter de vaste kastzone langs om uit het zicht te blijven',
+          failTitle: 'BEREIKBAARHEID',
+          failSub: 'Afsluiter achter Kast',
+          samStopMsg: 'Stop! De afsluiter verdwijnt achter de rechter kastzone.',
+          failMsg: 'Zichtbaar conflict in het werkbeeld: de afsluiter achter de rechter kastzone is niet bedienbaar.' }
       ],
       tasks: [
-        { id: 't1', name: 'Revisie beoordelen & afstemmen tegelzetter', reqRole: 'P2', mustBeforeThird: true,  reqOrder: 1 },
-        { id: 't2', name: 'Wand 2: tracé uitzetten & modules koppelen', reqRole: 'P1', mustBeforeThird: true,  reqOrder: 1 },
-        { id: 't3', name: 'Wand 2: eindcontrole testkaart',             reqRole: 'P2', mustBeforeThird: true,  reqOrder: 2, afterTask: 't2' },
-        { id: 't4', name: 'Werkplek opruimen & restmateriaal scheiden', reqRole: 'P1', mustBeforeThird: false, reqOrder: 3 }
+        { id: 't1', name: 'Revisie beoordelen & afstemmen tegelzetter', reqRole: 'P2', mustBeforeThird: true,  initRole: 'P1', initBlock: 1 },
+        { id: 't2', name: 'Wand 2: tracé uitzetten & modules koppelen', reqRole: 'P1', mustBeforeThird: true,  initRole: 'P1', initBlock: 2 },
+        { id: 't3', name: 'Wand 2: eindcontrole testkaart',             reqRole: 'P2', mustBeforeThird: true,  initRole: 'P2', initBlock: 3, afterTask: 't2' },
+        { id: 't4', name: 'Werkplek opruimen & restmateriaal scheiden', reqRole: 'P1', mustBeforeThird: false, initRole: 'P2', initBlock: 1 }
       ],
-      coachPrompt: 'Sam (P1): "De tegelzetter vroeg net of Wand 2 straks vrij is. Zal ik hem alvast toezeggen dat we om 10:30 klaar zijn voordat jij de revisie hebt gecontroleerd?"',
+      coachSpotLabel: 'D2',
+      coachPrompt: 'Sam (P1) bij clip D2: "De tegelzetter vroeg net of Wand 2 straks vrij is. Zal ik hem alvast 10:30 toezeggen voordat jij de revisie en clip D2 hebt gecontroleerd?"',
       coachOptions: [
-        { id: 'c1', text: 'Spreek af dat jij als eerste monteur de planning met de tegelzetter afstemt zodra de revisie staat, en laat Sam intussen de materiaallijst voor Wand 2 controleren.', ok: true,
-          reply: 'Sam: "Goed plan, dan weet de tegelzetter zeker waar hij aan toe is en zet ik alles alvast klaar."' },
-        { id: 'c2', text: 'Laat Sam de toezegging vast doen zodat de tegelzetter rustig is; eventuele uitloop lossen jullie later wel op.', ok: false,
-          consequence: 'Ongetoetste afspraken met derden veroorzaken wachttijd en conflicten op de bouwplaats.' },
-        { id: 'c3', text: 'Zeg dat Sam helemaal niet meer met derden mag praten en alles voortaan stil aan jou moet overlaten.', ok: false,
-          consequence: 'Ontmoedigt meedenken en constructieve samenwerking zonder duidelijke rolverduidelijking.' }
+        { id: 'c1', ok: true,
+          text: 'Spreek af dat jij als eerste monteur het tijdstip met de tegelzetter bevestigt na controle van D2, en laat Sam intussen clip D2 en de stuklijst voor Wand 2 nakijken.',
+          reply: 'Sam: "Goed plan, dan klopt de afspraak met de tegelzetter en borg ik D2 meteen netjes."' },
+        { id: 'c2', ok: false,
+          text: 'Laat Sam alvast 10:30 toezeggen zodat de tegelzetter rustig is; eventuele uitloop lossen jullie later wel op.',
+          consequence: 'Ongetoetste toezeggingen aan derden zorgen voor wachttijd en spanning op de bouwplaats.' },
+        { id: 'c3', ok: false,
+          text: 'Zeg dat Sam helemaal niet meer met andere vaklieden mag praten en voortaan alles stil aan jou moet overlaten.',
+          consequence: 'Remt samenwerking en eigenaarschap zonder duidelijke afspraak over ieders rol.' }
       ],
-      hintText: 'Kies de vrije bovenomleiding, plan Revisie (P2) en Wand 2 koppelen (P1) in Blok 1, Eindcontrole (P2) in Blok 2 vóór de tegelzetter, en Opruimen (P1) in Blok 2 of 3.'
+      hintText: 'Let op: in E-11 ligt Blauw BOVENAAN, dus Onderlangs (vrij van de rechter kast) is de enige juiste route! Herverdeel: T1 (Jij P2 · B1), T2 (Sam P1 · B1), T3 (Jij P2 · B2, vóór tegelzetter B3), T4 (Sam P1 · B2 of B3).'
     },
     {
       code: 'Variant C · Renovatiewoning E-19',
-      boardTag: 'REVISIEBORD · WONING E-19',
-      brief: 'Eerste monteur woning (P2, 25835) bij woning E-19: Sam is alleen in Blok 1 en 2 beschikbaar (tot 11:30). Toets de 3 revisieroutes live, plan alle 4 taken conflict- en volgordevrij en coach Sam.',
-      thirdLabel: 'Sam (P1) is vrij in Blok 3 (alleen inzetbaar in Blok 1 & 2!)',
+      boardTag: 'MONTAGETEKENING · E-19',
+      layout: 'blue-bottom',
+      brief: 'Eerste monteur (P2, 25835) in woning E-19: Sam (P1) is alléén in Blok 1 en 2 beschikbaar (vrij in Blok 3!). Laat Sam Rev. 0 testen, herstel en hertest de revisieroute veilig, herverdeel het werkplan zonder capaciteits- of volgordefout en coach Sam.',
+      thirdShort: 'SAM VRIJ: BLOK 3',
+      thirdLabel: 'Sam (P1) alleen inzetbaar in Blok 1 & 2 (vrij in Blok 3!)',
       thirdBlock: 3,
       p1UnavailableBlock3: true,
-      revFaultDesc: 'Tekening Rev. 0 stuurt het Oranje-spoor dwars door Sperzone Z1.',
+      revFaultDesc: 'Rev. 0 stuurt het Oranje-spoor dwars door Sperzone Z1.',
       revOptions: [
-        { id: 'route-top',  mode: 'top',  text: 'Bovenlangs Sperzone Z1 via vrije strook met voldoende scheiding tot Blauw', ok: true },
-        { id: 'route-low',  mode: 'low',  text: 'Onderlangs Sperzone Z1 strak parallel tegen het Blauw-spoor', ok: false,
-          failMsg: 'Zichtbaar gevolg (loep): directe aanraking met Blauw-spoor (0 tussenvakken).' },
-        { id: 'route-kast', mode: 'kast', text: 'Langs de linker kastzone met afsluiter achter het vaste paneel', ok: false,
-          failMsg: 'Zichtbaar gevolg (loep): afsluiter onbereikbaar achter de kastzone.' }
+        { id: 'route-top',  mode: 'top',  short: 'Bovenlangs', ok: true,
+          text: 'Bovenlangs Sperzone Z1 via vrije bovenstrook met bereikbare afsluiter' },
+        { id: 'route-low',  mode: 'low',  short: 'Onderlangs', ok: false,
+          text: 'Onderlangs Sperzone Z1 strak parallel langs het Blauw-spoor',
+          failTitle: 'AFSTANDSCONFLICT',
+          failSub: '0 vakken naast Blauw',
+          samStopMsg: 'Stop! Onderlangs raakt Oranje het onderste Blauw-spoor.',
+          failMsg: 'Zichtbaar conflict in het werkbeeld: directe aanraking met het Blauw-spoor (0 tussenvakken).' },
+        { id: 'route-kast', mode: 'kast', short: 'Langs kast', ok: false,
+          text: 'Langs de linker kastzone met afsluiter achter het vaste kastpaneel',
+          failTitle: 'BEREIKBAARHEID',
+          failSub: 'Afsluiter achter Kast',
+          samStopMsg: 'Stop! De afsluiter zit achter de vaste kastzone.',
+          failMsg: 'Zichtbaar conflict in het werkbeeld: de afsluiter is onbereikbaar achter de kastzone.' }
       ],
       tasks: [
-        { id: 't1', name: 'Revisie vastleggen & terugkoppelen kantoor', reqRole: 'P2', mustBeforeThird: true,  reqOrder: 1 },
-        { id: 't2', name: 'Modules koppelen & aansluitblokken labelen', reqRole: 'P1', mustBeforeThird: true,  reqOrder: 1 },
-        { id: 't3', name: 'Beugels nalopen & werkplek ordenen',         reqRole: 'P1', mustBeforeThird: true,  reqOrder: 2, afterTask: 't2' },
-        { id: 't4', name: 'Eindcontrole testkaart & overdracht klant',  reqRole: 'P2', mustBeforeThird: false, reqOrder: 3, afterTask: 't2' }
+        { id: 't1', name: 'Revisie vastleggen & terugkoppelen kantoor', reqRole: 'P2', mustBeforeThird: true,  initRole: 'P2', initBlock: 1 },
+        { id: 't2', name: 'Modules koppelen & aansluitblokken labelen', reqRole: 'P1', mustBeforeThird: true,  initRole: 'P1', initBlock: 2 },
+        { id: 't3', name: 'Beugels nalopen & werkplek ordenen',         reqRole: 'P1', mustBeforeThird: true,  initRole: 'P1', initBlock: 3, afterTask: 't2' },
+        { id: 't4', name: 'Eindcontrole testkaart & overdracht klant',  reqRole: 'P2', mustBeforeThird: false, initRole: 'P2', initBlock: 1, afterTask: 't2' }
       ],
-      coachPrompt: 'Sam (P1): "Ik zie kort voor 11:30 dat één borgclip op de laatste module nog niet goed inklikt. Zal ik nog snel overwerken of het even aan jou overdragen?"',
+      coachSpotLabel: 'D2',
+      coachPrompt: 'Sam (P1) bij clip D2 om 11:20: "Clip D2 klikt nog net niet lekker in en ik ben om 11:30 vrij. Zal ik het snel laten zitten of even overwerken?"',
       coachOptions: [
-        { id: 'c1', text: 'Complimenteer het signaleren, bekijk samen kort waarom de clip klemt, laat Sam hem binnen zijn tijd goed afwerken en neem daarna zelf de eindcontrole in Blok 3 over.', ok: true,
-          reply: 'Sam: "Fijn dat we even samen keken — de clip zit nu vast en ik kan om 11:30 netjes afronden."' },
-        { id: 'c2', text: 'Laat Sam de clip laten zitten en zeg dat hij maar naar huis moet gaan; jij zoekt het vanmiddag zelf wel uit zonder terugkoppeling.', ok: false,
-          consequence: 'Sam leert niet waarom de clip klemde en mist ervaring in veilig opleveren.' },
-        { id: 'c3', text: 'Vraag Sam om ook de eindcontrole op de testkaart nog even snel vóór 11:30 af te tekenen zodat jij eerder klaar bent.', ok: false,
-          consequence: 'Overbelast Sam binnen zijn beperkte tijd en schuift een P2-eindcontrole door.' }
+        { id: 'c1', ok: true,
+          text: 'Complimenteer het signaleren, bekijk samen kort waarom D2 klemt, laat Sam hem binnen zijn tijd goed vastklikken en neem zelf de eindcontrole in Blok 3 over.',
+          reply: 'Sam: "Fijn dat we even samen keken — D2 zit nu strak vast en ik rond om 11:30 netjes af."' },
+        { id: 'c2', ok: false,
+          text: 'Zeg dat Sam de clip maar los moet laten en vast naar huis kan gaan; jij kijkt er vanmiddag zonder terugkoppeling wel naar.',
+          consequence: 'Sam leert niet waarom de clip klemde en mist een belangrijk leermoment voor veilig opleveren.' },
+        { id: 'c3', ok: false,
+          text: 'Vraag Sam om vóór 11:30 óók meteen jouw P2-eindcontrole op de testkaart af te tekenen.',
+          consequence: 'Overbelast Sam in tijdnood en schuift een P2-verantwoordelijkheid door naar een P1-monteur.' }
       ],
-      hintText: 'Plan Sam (P1) alleen in Blok 1 (koppelen) en Blok 2 (beugels/ordenen), en plan Jij (P2) in Blok 1 (revisie) en Blok 2 of 3 (eindcontrole ná het koppelen).'
+      hintText: 'Kies Bovenlangs (VEILIG → vastleggen → TEST → hertest). Herverdeel: Sam (P1) alleen in B1 (T2 koppelen) en B2 (T3 beugels/ordenen), en Jij (P2) in B1 (T1 revisie) en B2 of B3 (T4 eindcontrole ná T2).'
     }
   ];
 
   const GLOSSARY = [
-    ['Revisieroute toetsen', 'Meerdere mogelijke omleidingen op afstand, Sperzone én bereikbaarheid beoordelen vóór uitvoering.'],
-    ['Tijdblok-planning', 'Taken niet alleen op rol maar ook op logische volgorde en afstemming met derden inplannen.'],
-    ['Volgordefout', 'Een controle- of vervolgtaak inplannen vóórdat de montage waarop deze volgt klaar is.'],
-    ['Constructieve coaching', 'Kort uitleggen én de monteur zelf veilig laten herstellen om zelfstandigheid te vergroten.']
+    ['Revisieconflict', 'Botsing tussen tekening Rev. 0 en de werksituatie (Sperzone, afstand tot Blauw of bereikbaarheid achter kastzone).'],
+    ['Veilige toestand (VEILIG / TEST)', 'Schakel naar VEILIG (UIT) om de revisieroute op het bord vast te leggen; schakel naar TEST (AAN) om Sam te laten proeflopen en hertesten.'],
+    ['Werk herverdelen (P2-K1-W4)', 'Bestaande foutieve planning bijsturen op rol (P1 25350 vs. P2 25835), logische volgorde en afstemming met derden.'],
+    ['Gericht coachen', 'Kort samen kijken op het knelpunt (clip D2), uitleggen waarom en de monteur veilig zelf laten herstellen.']
   ];
+
+  /* Geometry helpers for both drawing layouts ('blue-bottom' and 'blue-top') */
+  function getGeo(layout) {
+    const isTopBlue = layout === 'blue-top';
+    const routes = {
+      rev0: {
+        pts: [[76, 149], [232, 149]],
+        fullPts: [[76, 149], [560, 149]],
+        stopIdx: 1,
+        valve: null,
+        d2: null
+      },
+      top: {
+        pts: isTopBlue
+          ? [[76, 149], [204, 149], [204, 88], [262, 88]]
+          : [[76, 149], [204, 149], [204, 76], [436, 76], [436, 149], [526, 149]],
+        fullPts: [[76, 149], [204, 149], [204, isTopBlue ? 88 : 76], [436, isTopBlue ? 88 : 76], [436, 149], [560, 149]],
+        valve: isTopBlue ? null : [320, 76],
+        d2: isTopBlue ? null : [436, 110],
+        badgePos: [320, isTopBlue ? 95 : 74]
+      },
+      low: {
+        pts: isTopBlue
+          ? [[76, 149], [204, 149], [204, 218], [436, 218], [436, 149], [526, 149]]
+          : [[76, 149], [204, 149], [204, 210], [262, 210]],
+        fullPts: [[76, 149], [204, 149], [204, isTopBlue ? 218 : 210], [436, isTopBlue ? 218 : 210], [436, 149], [560, 149]],
+        valve: isTopBlue ? [320, 218] : null,
+        d2: isTopBlue ? [436, 184] : null,
+        badgePos: [320, isTopBlue ? 218 : 202]
+      },
+      kast: {
+        pts: isTopBlue
+          ? [[76, 149], [204, 149], [204, 218], [432, 218]]
+          : [[76, 149], [134, 149], [134, 118]],
+        fullPts: isTopBlue
+          ? [[76, 149], [204, 149], [204, 218], [504, 218], [504, 149], [560, 149]]
+          : [[76, 149], [134, 149], [134, 80], [436, 80], [436, 149], [560, 149]],
+        valve: isTopBlue ? [504, 218] : [134, 80],
+        d2: null,
+        badgePos: isTopBlue ? [504, 179] : [134, 118]
+      }
+    };
+    return {
+      isTopBlue,
+      blueY: isTopBlue ? 72 : 226,
+      kastBox: isTopBlue ? { x: 456, y: 194, w: 96, h: 48 } : { x: 86, y: 56, w: 96, h: 48 },
+      sperBox: { x: 236, y: 118, w: 164, h: 62 },
+      routes
+    };
+  }
+
+  function polyPath(pts) {
+    return pts.map((p, i) => (i === 0 ? 'M ' : 'L ') + p[0] + ' ' + p[1]).join(' ');
+  }
+
+  function polyLength(pts) {
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) {
+      len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    }
+    return len;
+  }
+
+  function samplePoly(pts, t) {
+    const total = polyLength(pts);
+    let target = Math.max(0, Math.min(1, t)) * total;
+    for (let i = 1; i < pts.length; i++) {
+      const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      if (target <= seg || i === pts.length - 1) {
+        const r = seg ? target / seg : 0;
+        return [
+          pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * r,
+          pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * r
+        ];
+      }
+      target -= seg;
+    }
+    return pts[pts.length - 1];
+  }
+
+  /* Illustrated Monteur Sam sprite on the mounting drawing */
+  function samWorkerSvg(x, y, mood) {
+    const faceExpr = mood === 'ok'
+      ? '<path d="M-4 2 Q0 5.5 4 2" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/>'
+      : mood === 'warn'
+        ? '<path d="M-4 4 Q0 1 4 4" fill="none" stroke="#B91C1C" stroke-width="1.6" stroke-linecap="round"/>'
+        : '<line x1="-3.5" y1="2.5" x2="3.5" y2="2.5" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round"/>';
+    const badge = mood === 'ok'
+      ? '<circle cx="13" cy="-14" r="7" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.5"/><text x="13" y="-11" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">✓</text>'
+      : mood === 'warn'
+        ? '<circle cx="13" cy="-14" r="7" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/><text x="13" y="-10.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">!</text>'
+        : '';
+    return `<g id="g4-sam-actor" transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})" filter="url(#g4-sh)">
+      <ellipse cx="0" cy="18" rx="11" ry="3.5" fill="#020617" opacity="0.45"/>
+      <rect x="-8" y="6" width="16" height="12" rx="4" fill="#0284C7" stroke="#E0F2FE" stroke-width="1.2"/>
+      <line x1="-4" y1="7" x2="-4" y2="17" stroke="#F59E0B" stroke-width="2.2"/>
+      <line x1="4" y1="7" x2="4" y2="17" stroke="#F59E0B" stroke-width="2.2"/>
+      <circle cx="0" cy="-1" r="8.5" fill="#F4C7A1" stroke="#78350F" stroke-width="0.9"/>
+      <path d="M-9.5 -3 C-9 -12 9 -12 9.5 -3 Z" fill="#FACC15" stroke="#A16207" stroke-width="1.2"/>
+      <line x1="-11" y1="-3" x2="11" y2="-3" stroke="#CA8A04" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="-3" cy="-0.5" r="1.2" fill="#0F172A"/>
+      <circle cx="3" cy="-0.5" r="1.2" fill="#0F172A"/>
+      ${faceExpr}
+      <rect x="-12" y="19" width="24" height="10" rx="3" fill="#0F172A" opacity="0.9"/>
+      <text x="0" y="26.5" text-anchor="middle" font-size="6.8" font-weight="700" fill="#FFFFFF">SAM P1</text>
+      ${badge}
+    </g>`;
+  }
 
   let vIdx = 0;
   let state = null;
+  let animRaf = 0;
+
+  function stopAnim() {
+    if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
+  }
+
+  function injectLocalStyles() {
+    if (document.getElementById('g4-r3-styles')) return;
+    const st = document.createElement('style');
+    st.id = 'g4-r3-styles';
+    st.textContent = `
+      .g4-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(300px, 1fr); gap: 12px; align-items: start; }
+      @media (max-width: 980px) { .g4-grid { grid-template-columns: 1fr; } }
+      .g4-route-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      @media (max-width: 680px) { .g4-route-row { grid-template-columns: 1fr; } }
+      .g4-route-btn {
+        text-align: left; padding: 8px 9px; border-radius: 6px; border: 1.5px solid var(--border);
+        background: var(--surface); color: var(--text); font: inherit; font-size: 0.81rem; line-height: 1.32;
+        cursor: pointer; transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
+      }
+      .g4-route-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
+      .g4-route-btn.selected { border-color: var(--primary); background: #FFF5F6; box-shadow: inset 3px 0 0 var(--primary); }
+      .g4-route-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+      .g4-route-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: #E2E8F0; color: #1E293B; margin-bottom: 3px; }
+      .g4-route-btn.selected .g4-route-tag { background: var(--primary); color: #FFFFFF; }
+      .g4-matrix { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px; margin-bottom: 8px; }
+      .g4-mgrid { display: grid; grid-template-columns: 52px repeat(3, minmax(0, 1fr)); gap: 4px; align-items: center; }
+      .g4-mhead { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-align: center; padding-bottom: 2px; }
+      .g4-mhead.is-third { color: #92400E; background: #FEF3C7; border-radius: 4px; padding: 2px 3px; }
+      .g4-mcell { padding: 4px 3px; border-radius: 4px; text-align: center; font-size: 0.73rem; font-weight: 700; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #1E293B; min-height: 26px; display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; }
+      .g4-mcell.is-p1 { background: #E0F2FE; border-color: #0284C7; }
+      .g4-mcell.is-p2 { background: #CCFBF1; border-color: #0F766E; }
+      .g4-mcell.is-clash { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+      .g4-mcell.is-third-empty { background: #FFFBEB; border-style: dashed; border-color: #F59E0B; color: #92400E; font-weight: 600; font-size: 0.68rem; }
+      .g4-trow { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); display: flex; flex-direction: column; gap: 5px; }
+      .g4-trow.has-err { border-color: #DC2626; background: #FFF5F5; }
+      .g4-ttop { display: flex; align-items: baseline; gap: 5px; font-size: 0.81rem; font-weight: 700; line-height: 1.25; }
+      .g4-tctrls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+      .g4-seg { display: inline-flex; border: 1px solid #CBD5E1; border-radius: 5px; overflow: hidden; background: #F8FAFC; }
+      .g4-seg button {
+        border: 0; background: transparent; color: var(--text); font: inherit; font-size: 0.74rem; font-weight: 700;
+        padding: 4px 8px; min-height: 28px; cursor: pointer; border-right: 1px solid #CBD5E1;
+      }
+      .g4-seg button:last-child { border-right: 0; }
+      .g4-seg button:hover { background: #E2E8F0; }
+      .g4-seg button[aria-pressed="true"].is-p1 { background: #0284C7; color: #FFFFFF; }
+      .g4-seg button[aria-pressed="true"].is-p2 { background: #0F766E; color: #FFFFFF; }
+      .g4-seg button[aria-pressed="true"].is-blk { background: #36404D; color: #FFFFFF; }
+      .g4-seg button:focus-visible { outline: 2.5px solid var(--primary); outline-offset: -2px; }
+      .g4-coach-list { display: flex; flex-direction: column; gap: 6px; }
+      .g4-coach-btn {
+        text-align: left; padding: 7px 9px; border-radius: 6px; border: 1.5px solid var(--border);
+        background: var(--surface); color: var(--text); font: inherit; font-size: 0.81rem; line-height: 1.32; cursor: pointer;
+      }
+      .g4-coach-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
+      .g4-coach-btn.selected { border-color: var(--primary); background: #FFF5F6; box-shadow: inset 3px 0 0 var(--primary); }
+      .g4-coach-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+      .g4-chk-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; list-style: none; padding: 0; margin: 0 0 8px; }
+      @media (max-width: 600px) { .g4-chk-inline { grid-template-columns: 1fr; } }
+      .g4-chk-inline li { font-size: 0.76rem; padding: 4px 7px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-alt); display: flex; align-items: center; gap: 5px; }
+      .g4-chk-inline li.is-done { background: var(--ok-bg); border-color: #86EFAC; color: var(--ok); font-weight: 600; }
+      .g4-svg-hit { cursor: pointer; }
+      .g4-svg-hit:focus { outline: none; }
+      .g4-svg-hit:focus-visible rect { stroke: #FDE047; stroke-width: 3; }
+      @keyframes g4PulseRing { 0%,100% { opacity: 0.95; } 50% { opacity: 0.35; } }
+      .g4-d2-pulse { animation: g4PulseRing 1.2s ease-in-out infinite; }
+    `;
+    document.head.appendChild(st);
+  }
 
   function initVariant(idx) {
+    stopAnim();
     vIdx = idx;
     const v = VARIANTS[vIdx];
+    const shuffledRev = U.shuffle(v.revOptions).map((o, i) => Object.assign({}, o, { slotNum: i + 1 }));
     state = {
+      safeMode: false, // Starts on TEST (AAN) so student can immediately let Sam execute Rev. 0
       revTested0: false,
-      revChoice: null,
-      revTestResult: null, // null | 'ok' | 'low' | 'kast'
-      revVerified1: false,
-      shuffledRev: U.shuffle(v.revOptions),
+      revChoice: null,       // selected route option id
+      revLocked: false,      // locked safely in VEILIG (UIT)
+      revVerified1: false,   // hertest passed in TEST (AAN)
+      revTestResult: null,   // null | 'rev0' | 'top' | 'low' | 'kast' | 'ok'
+      samPos: [76, 149],
+      samDrawProgress: 0,    // 0..1 progress of currently walked route
+      samWalkMode: 'rev0',   // which path Sam is showing
+      samBoardMood: 'neutral',
+      samBoardMsg: 'Klik "1. Laat Sam uitvoeren" om Rev. 0 op de tekening te testen.',
+      shuffledRev,
       shuffledCoach: U.shuffle(v.coachOptions),
-      assign: {}, // taskId -> { role: '', block: 0 }
+      assign: {},
+      planEvaluated: false,  // anti-spoiler: highlight role/order/deadline errs after confirm click
       coachChoice: null,
       samMood: 'neutral',
       samReply: '',
+      d2Secured: false,
       errors: 0,
       safetyBlocks: 0,
       helpOpen: false,
@@ -3151,170 +3388,529 @@ window.KD23333_GAMES.game4 = function (root, opts) {
       glossOpen: false,
       checkedOk: false
     };
-    v.tasks.forEach(t => { state.assign[t.id] = { role: '', block: 0 }; });
+    v.tasks.forEach(t => {
+      state.assign[t.id] = { role: t.initRole, block: t.initBlock };
+    });
     render();
+  }
+
+  function toggleSafeMode(source) {
+    state.safeMode = !state.safeMode;
+    U.playTone('click');
+    const strip = root.querySelector('#g4-safety');
+    const btn = root.querySelector('#g4-mode-btn');
+    if (strip) {
+      strip.classList.remove('is-blocked');
+      strip.classList.toggle('is-safe', state.safeMode || state.checkedOk);
+    }
+    if (btn) {
+      btn.textContent = state.safeMode ? '✓ Stand: VEILIG (UIT) → Naar TEST' : '⚡ Stand: TEST (AAN) → Zet op VEILIG';
+      btn.className = 'btn btn-sm ' + (state.safeMode ? '' : 'btn-primary');
+    }
+    if (source === 'switch' || source === 'btn') {
+      const fb = root.querySelector('#g4-fb');
+      if (state.safeMode) {
+        U.renderFeedback(fb, 'info', '<strong>Hoofdschakelaar op VEILIG (UIT):</strong> je kunt nu een gekozen revisieroute op de montagetekening vastleggen.');
+      } else {
+        U.renderFeedback(fb, 'info', '<strong>Hoofdschakelaar op TEST (AAN):</strong> je kunt Sam nu de route laten uitvoeren of hertesten.');
+      }
+    }
+    renderRevBoard();
+  }
+
+  function animateSamAlong(mode, onDone) {
+    stopAnim();
+    const v = VARIANTS[vIdx];
+    const geo = getGeo(v.layout);
+    const pts = geo.routes[mode].pts;
+    state.samWalkMode = mode;
+    state.samDrawProgress = 0;
+    state.samPos = pts[0];
+    state.samBoardMood = 'neutral';
+    state.samBoardMsg = 'Sam (P1) voert route uit langs de montagetekening…';
+    renderRevBoard();
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reduced ? 30 : 480;
+    const t0 = performance.now();
+
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      state.samDrawProgress = p;
+      state.samPos = samplePoly(pts, p);
+      renderRevBoard();
+      if (p < 1) {
+        animRaf = requestAnimationFrame(step);
+      } else {
+        animRaf = 0;
+        if (onDone) onDone();
+      }
+    }
+    animRaf = requestAnimationFrame(step);
   }
 
   function renderRevBoard() {
     const svg = root.querySelector('#g4-svg');
     if (!svg) return;
     const v = VARIANTS[vIdx];
-    const chosenOpt = state.revChoice ? v.revOptions.find(o => o.id === state.revChoice) : null;
-    const mode = chosenOpt ? chosenOpt.mode : 'rev0';
+    const geo = getGeo(v.layout);
+    const chosenOpt = state.revChoice ? state.shuffledRev.find(o => o.id === state.revChoice) : null;
 
     let out = U.boardDefs('g4');
-    out += '<rect x="6" y="6" width="568" height="224" rx="12" fill="url(#g4-plate)" stroke="#475569" stroke-width="2"/>';
-    out += '<rect x="14" y="14" width="552" height="208" rx="8" fill="url(#g4-peg)"/>';
-    out += U.screw(22, 22) + U.screw(558, 22) + U.screw(22, 214) + U.screw(558, 214);
+    // Extra blueprint grid pattern
+    out += `<defs>
+      <pattern id="g4-bp" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#334155" stroke-width="0.6" opacity="0.55"/>
+      </pattern>
+    </defs>`;
 
+    // Aluminum frame & technical drawing surface
+    out += '<rect x="6" y="6" width="628" height="284" rx="12" fill="url(#g4-plate)" stroke="#475569" stroke-width="2"/>';
+    out += '<rect x="14" y="14" width="612" height="268" rx="8" fill="#131E31"/>';
+    out += '<rect x="14" y="14" width="612" height="268" rx="8" fill="url(#g4-bp)"/>';
+    out += U.screw(22, 22) + U.screw(618, 22) + U.screw(22, 274) + U.screw(618, 274);
+
+    // Subtle drafting coordinate letters along top of drawing area
+    ['A', 'B', 'C', 'D', 'E', 'F'].forEach((ch, idx) => {
+      out += `<text x="${84 + idx * 94}" y="52" text-anchor="middle" font-size="8" font-weight="700" fill="#64748B">${ch}</text>`;
+    });
+
+    // Header title block & physical board switch
     let statusLabel = v.boardTag + ' · REV. 0';
     let stFill = '#E2E8F0';
-    if (state.revVerified1) { statusLabel = 'REVISIE GETEST — ROUTE VRIJ & GOEDGEKEURD'; stFill = '#86EFAC'; }
-    else if (state.revTestResult === 'low') { statusLabel = 'AFGEKEURD — 0 TUSSENVAKKEN NAAST BLAUW'; stFill = '#FCA5A5'; }
-    else if (state.revTestResult === 'kast') { statusLabel = 'AFGEKEURD — AFSLUITER ACHTER KASTZONE'; stFill = '#FCA5A5'; }
-    else if (chosenOpt) { statusLabel = 'VOORVERTONING KEUZE — KLIK OP TOEPASSEN & TESTEN'; stFill = '#FDE68A'; }
-    else if (state.revTested0) { statusLabel = 'REV. 0 GETEST — TEKENINGFOUT ZICHTBAAR'; stFill = '#FCA5A5'; }
-    out += `<rect x="44" y="14" width="356" height="24" rx="5" fill="#0F172A" stroke="#475569"/><text x="222" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="${stFill}">${U.esc(statusLabel)}</text>`;
+    if (state.revVerified1) { statusLabel = v.boardTag + ' · REV. 1 HERTEST ✓'; stFill = '#86EFAC'; }
+    else if (state.revLocked) { statusLabel = v.boardTag + ' · REV. 1 VASTGELEGD → HERTEST'; stFill = '#93C5FD'; }
+    else if (state.revTestResult === 'low' || state.revTestResult === 'top' || state.revTestResult === 'kast') {
+      statusLabel = 'CONFLICT ZICHTBAAR — KIES ANDERE REVISIEROUTE'; stFill = '#FCA5A5';
+    } else if (chosenOpt) { statusLabel = 'VOORVERTONING SPOOR ' + chosenOpt.slotNum + ' — TEST OF LEG VAST'; stFill = '#FDE68A'; }
+    else if (state.revTested0) { statusLabel = 'REV. 0 CONFLICT IN SPERZONE Z1 — KIES REVISIE'; stFill = '#FCA5A5'; }
 
-    // Kastzone on upper-left (relevant to route-kast trap!)
-    out += '<rect x="76" y="48" width="90" height="40" rx="6" fill="url(#g4-kast)" stroke="#94A3B8" stroke-width="1.5"/>';
-    out += '<text x="121" y="72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#E2E8F0">KASTZONE</text>';
+    out += `<rect x="36" y="16" width="444" height="26" rx="5" fill="#0F172A" stroke="#475569"/>`;
+    out += `<text x="258" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="${stFill}">${U.esc(statusLabel)}</text>`;
 
-    // Sperzone Z1 in center (label cleanly in bottom half, never overlapped!)
-    out += '<rect x="210" y="92" width="150" height="62" rx="7" fill="url(#g4-sper)" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 3"/>';
-    out += '<rect x="218" y="122" width="134" height="26" rx="4" fill="#0F172A" opacity="0.86"/>';
-    out += '<text x="285" y="139" text-anchor="middle" font-size="10" font-weight="700" fill="#FDE68A">SPERZONE Z1</text>';
+    // Physical SVG board switch (keyboard focusable via common.js boardSwitchSvg!)
+    out += U.boardSwitchSvg('g4-svg-switch', 494, 15, state.safeMode, 'VEILIG (UIT)', 'TEST (AAN)');
 
-    // Bottom Blue route (y=190)
-    out += '<line x1="42" y1="190" x2="538" y2="190" stroke="#0284C7" stroke-width="11" stroke-linecap="round"/>';
-    out += '<text x="64" y="194" font-size="9" font-weight="700" fill="#FFFFFF">BLAUW</text>';
-    if (state.revVerified1) out += '<line x1="46" y1="190" x2="534" y2="190" stroke="#BAE6FD" stroke-width="3" class="flow-anim"/>';
+    // Existing BLUE supply trace with illustrated pipe collars (flow-anim drawn BEFORE BLAUW label pill!)
+    out += `<line x1="36" y1="${geo.blueY}" x2="604" y2="${geo.blueY}" stroke="#0284C7" stroke-width="11" stroke-linecap="round"/>`;
+    if (state.revVerified1) {
+      out += `<line x1="104" y1="${geo.blueY}" x2="598" y2="${geo.blueY}" stroke="#BAE6FD" stroke-width="2.5" class="flow-anim"/>`;
+    }
+    [128, 320, 512].forEach(cx => {
+      out += `<rect x="${cx - 5}" y="${geo.blueY - 8}" width="10" height="16" rx="2" fill="#475569" stroke="#CBD5E1" stroke-width="1"/>`;
+    });
+    out += `<rect x="44" y="${geo.blueY - 8}" width="54" height="16" rx="4" fill="#0369A1" stroke="#BAE6FD" stroke-width="1"/>`;
+    out += `<text x="71" y="${geo.blueY + 3.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">BLAUW</text>`;
 
-    if (mode === 'top') {
-      // Valid top reroute cleanly around Kastzone and Sperzone!
-      out += '<path d="M 42 108 L 184 108 L 184 58 L 392 58 L 392 108 L 538 108" fill="none" stroke="#D97706" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>';
+    // Illustrated KASTZONE (fixed kitchen/utility cabinet with hinged door-swing arc)
+    const kb = geo.kastBox;
+    out += `<rect x="${kb.x}" y="${kb.y}" width="${kb.w}" height="${kb.h}" rx="6" fill="url(#g4-kast)" stroke="#94A3B8" stroke-width="1.6"/>`;
+    out += `<line x1="${kb.x + 8}" y1="${kb.y + kb.h - 10}" x2="${kb.x + kb.w - 8}" y2="${kb.y + kb.h - 10}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 2"/>`;
+    out += `<path d="M ${kb.x + 12} ${kb.y + kb.h} A 22 22 0 0 1 ${kb.x + 34} ${kb.y + kb.h - 14}" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="2 2"/>`;
+    out += `<rect x="${kb.x + 10}" y="${kb.y + 8}" width="${kb.w - 20}" height="18" rx="3" fill="#0F172A" opacity="0.86"/>`;
+    out += `<text x="${kb.x + kb.w / 2}" y="${kb.y + 20.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#E2E8F0">KASTZONE</text>`;
+
+    // Illustrated SPERZONE Z1 (hazard zone with label cleanly in bottom strip, never overlapped by y=149!)
+    const sb = geo.sperBox;
+    out += `<rect x="${sb.x}" y="${sb.y}" width="${sb.w}" height="${sb.h}" rx="7" fill="url(#g4-sper)" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 3"/>`;
+    out += `<rect x="${sb.x + 14}" y="${sb.y + 41}" width="${sb.w - 28}" height="17" rx="3" fill="#0F172A" opacity="0.9"/>`;
+    out += `<text x="${sb.x + sb.w / 2}" y="${sb.y + 53}" text-anchor="middle" font-size="9" font-weight="700" fill="#FDE68A">SPERZONE Z1 · VRIJHOUDEN</text>`;
+
+    // Left & Right manifolds (INVOER O & TAPPUNT O)
+    out += '<rect x="28" y="132" width="52" height="34" rx="6" fill="#78350F" stroke="#F59E0B" stroke-width="1.6"/>';
+    out += '<text x="54" y="147" text-anchor="middle" font-size="8" font-weight="700" fill="#FEF3C7">INVOER</text>';
+    out += '<text x="54" y="159" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">ORANJE</text>';
+    out += '<rect x="560" y="132" width="52" height="34" rx="6" fill="#78350F" stroke="#F59E0B" stroke-width="1.6"/>';
+    out += '<text x="586" y="147" text-anchor="middle" font-size="8" font-weight="700" fill="#FEF3C7">TAPPUNT</text>';
+    out += '<text x="586" y="159" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">ORANJE</text>';
+
+    // Subtle Rev. 0 reference dashed line so the old faulty drawing remains traceable
+    if (!state.revVerified1) {
+      out += `<path d="${polyPath(geo.routes.rev0.fullPts)}" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 5" opacity="0.38"/>`;
+    }
+
+    // Selected route blueprint dashed preview (when chosen, before/during execution)
+    if (chosenOpt && !state.revVerified1) {
+      const prevPath = polyPath(geo.routes[chosenOpt.mode].fullPts);
+      out += `<path d="${prevPath}" fill="none" stroke="#FDE68A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6" opacity="0.65"/>`;
+    }
+
+    // Active executed pipe trace drawn progressively behind Monteur Sam!
+    const walkRoute = geo.routes[state.samWalkMode];
+    if (walkRoute && (state.samDrawProgress > 0 || state.revVerified1 || state.revLocked)) {
+      const fullPts = state.revVerified1 || state.revLocked
+        ? geo.routes[chosenOpt ? chosenOpt.mode : state.samWalkMode].fullPts
+        : walkRoute.pts;
+      const d = polyPath(fullPts);
+      const len = polyLength(fullPts);
+      const progress = (state.revVerified1 || state.revLocked) ? 1 : state.samDrawProgress;
+      const dashOff = Math.max(0, len * (1 - progress));
+      out += `<path d="${d}" fill="none" stroke="#D97706" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}"/>`;
       if (state.revVerified1) {
-        out += '<path d="M 46 108 L 184 108 L 184 58 L 392 58 L 392 108 L 534 108" fill="none" stroke="#FEF3C7" stroke-width="3" class="flow-anim"/>';
-        out += '<circle cx="524" cy="108" r="15" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5"/><text x="524" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="#14532D">✓</text>';
-      }
-    } else if (mode === 'low') {
-      // Plausible low reroute: clears Sperzone, but runs right against Blue at y=174!
-      out += '<path d="M 42 108 L 184 108 L 184 174 L 392 174 L 392 108 L 538 108" fill="none" stroke="#D97706" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>';
-      if (state.revTestResult === 'low') {
-        out += '<circle cx="285" cy="182" r="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/><text x="285" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">!</text>';
-        out += '<rect x="398" y="138" width="156" height="36" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" filter="url(#g4-sh)"/>';
-        out += '<text x="476" y="154" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7F1D1D">🔍 AFSTANDSFOUT</text>';
-        out += '<text x="476" y="167" text-anchor="middle" font-size="8.5" fill="#991B1B">0 tussenvakken naast Blauw</text>';
-      }
-    } else if (mode === 'kast') {
-      // Plausible kast reroute: loops through Kastzone with valve hidden behind kast!
-      out += '<path d="M 42 108 L 62 108 L 62 68 L 392 68 L 392 108 L 538 108" fill="none" stroke="#D97706" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>';
-      out += '<circle cx="121" cy="68" r="9" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.5"/>';
-      if (state.revTestResult === 'kast') {
-        out += '<rect x="392" y="44" width="164" height="38" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" filter="url(#g4-sh)"/>';
-        out += '<text x="474" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7F1D1D">🔍 BEREIKBAARHEID</text>';
-        out += '<text x="474" y="74" text-anchor="middle" font-size="8.5" fill="#991B1B">Afsluiter achter Kastzone</text>';
-      }
-    } else {
-      // Initial Rev. 0 cuts straight across Sperzone!
-      out += '<line x1="42" y1="108" x2="538" y2="108" stroke="#D97706" stroke-width="11" stroke-linecap="round"/>';
-      if (state.revTested0) {
-        out += '<circle cx="285" cy="108" r="11" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/><text x="285" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">!</text>';
-        out += '<line x1="296" y1="102" x2="386" y2="70" stroke="#F87171" stroke-width="2" stroke-dasharray="4 3"/>';
-        out += '<rect x="386" y="48" width="166" height="40" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" filter="url(#g4-sh)"/>';
-        out += '<text x="469" y="65" text-anchor="middle" font-size="10" font-weight="700" fill="#7F1D1D">🔍 BOTSING IN REV. 0</text>';
-        out += '<text x="469" y="80" text-anchor="middle" font-size="9" fill="#991B1B">Tekeningfout werkt door!</text>';
+        out += `<path d="${d}" fill="none" stroke="#FEF3C7" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" class="flow-anim"/>`;
       }
     }
 
+    // Illustrated accessible Valve + U-beugels + Borgclip D2 on valid Rev. 1 route!
+    const validOpt = state.shuffledRev.find(o => o.ok);
+    const validGeo = geo.routes[validOpt.mode];
+    if ((state.revLocked || state.revVerified1) && chosenOpt && chosenOpt.ok && validGeo.valve) {
+      const [vx, vy] = validGeo.valve;
+      // Two green U-beugels flanking the valve
+      out += `<rect x="${vx - 44}" y="${vy - 9}" width="10" height="18" rx="3" fill="#15803D" stroke="#86EFAC" stroke-width="1.3"/>`;
+      out += `<rect x="${vx + 34}" y="${vy - 9}" width="10" height="18" rx="3" fill="#15803D" stroke="#86EFAC" stroke-width="1.3"/>`;
+      // Accessible Valve symbol
+      out += `<polygon points="${vx - 11},${vy - 8} ${vx},${vy} ${vx - 11},${vy + 8}" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.2"/>`;
+      out += `<polygon points="${vx + 11},${vy - 8} ${vx},${vy} ${vx + 11},${vy + 8}" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.2"/>`;
+      out += `<line x1="${vx}" y1="${vy}" x2="${vx}" y2="${vy - 14}" stroke="#E2E8F0" stroke-width="2"/>`;
+      out += `<line x1="${vx - 9}" y1="${vy - 14}" x2="${vx + 9}" y2="${vy - 14}" stroke="#E4002B" stroke-width="3" stroke-linecap="round"/>`;
+      // Borgclip D2 anchored right on the vertical leg (pulses when waiting for Sam coaching, snaps green when coached!)
+      if (validGeo.d2) {
+        const [dx, dy] = validGeo.d2;
+        const d2Fill = state.d2Secured ? '#16A34A' : '#F59E0B';
+        const d2Stroke = state.d2Secured ? '#BBF7D0' : '#FEF3C7';
+        if (state.revVerified1 && !state.d2Secured) {
+          out += `<circle cx="${dx}" cy="${dy}" r="16" fill="none" stroke="#FDE047" stroke-width="2.2" class="g4-d2-pulse"/>`;
+        }
+        out += `<rect x="${dx - 16}" y="${dy - 9}" width="32" height="18" rx="4" fill="${d2Fill}" stroke="${d2Stroke}" stroke-width="1.6"/>`;
+        out += `<text x="${dx}" y="${dy + 3.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">${state.d2Secured ? 'D2 ✓' : 'D2 ?'}</text>`;
+      }
+    }
+
+    // Direct interactive SVG route corridor badges (clickable + keyboard focusable, NO spoilers!)
+    if (!state.revVerified1) {
+      state.shuffledRev.forEach(opt => {
+        if (state.revTestResult === opt.mode && state.samDrawProgress >= 1) return; // keep conflict caliper/callout completely unobstructed
+        const bp = geo.routes[opt.mode].badgePos;
+        const isSel = state.revChoice === opt.id;
+        out += `<g class="g4-svg-hit" data-svg-rev="${opt.id}" tabindex="0" role="button" aria-pressed="${isSel ? 'true' : 'false'}" aria-label="Spoor ${opt.slotNum}: ${U.esc(opt.text)}">`;
+        out += `<rect x="${bp[0] - 42}" y="${bp[1] - 11}" width="84" height="22" rx="11" fill="${isSel ? '#E4002B' : '#0F172A'}" stroke="${isSel ? '#FFFFFF' : '#94A3B8'}" stroke-width="${isSel ? '2' : '1.4'}" opacity="0.94"/>`;
+        out += `<text x="${bp[0]}" y="${bp[1] + 3.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Spoor ${opt.slotNum}</text>`;
+        out += '</g>';
+      });
+    }
+
+    // Conflict callouts & loupes (positioned cleanly with ZERO overlap!)
+    if (state.revTestResult === 'rev0' && state.samDrawProgress >= 1) {
+      out += '<circle cx="242" cy="149" r="9" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/><text x="242" y="153" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C">✕</text>';
+      out += '<line x1="252" y1="145" x2="434" y2="96" stroke="#F87171" stroke-width="2" stroke-dasharray="4 3"/>';
+      out += '<rect x="434" y="66" width="174" height="44" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" filter="url(#g4-sh)"/>';
+      out += '<text x="521" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7F1D1D">🔍 REVISIECONFLICT REV. 0</text>';
+      out += '<text x="521" y="99" text-anchor="middle" font-size="8.5" fill="#991B1B">Oranje kruist Sperzone Z1!</text>';
+    } else if (state.revTestResult && state.revTestResult !== 'ok' && state.samDrawProgress >= 1) {
+      const failOpt = state.shuffledRev.find(o => o.mode === state.revTestResult);
+      if (failOpt) {
+        let lx = 440, ly = 166;
+        if (state.revTestResult === 'kast') {
+          if (geo.isTopBlue) { lx = 38; ly = 192; } else { lx = 440; ly = 56; }
+          const vv = geo.routes.kast.valve;
+          out += `<circle cx="${vv[0]}" cy="${vv[1]}" r="11" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.8"/>`;
+          out += `<text x="${vv[0]}" y="${vv[1] + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">✕</text>`;
+        } else {
+          // Distance conflict caliper cleanly to the right of Sam (Sam stops at x=262)
+          const cy = geo.isTopBlue ? 80 : 218;
+          out += `<line x1="316" y1="${cy - 8}" x2="316" y2="${cy + 8}" stroke="#FCA5A5" stroke-width="2.5"/>`;
+          out += `<rect x="322" y="${cy - 9}" width="64" height="17" rx="3" fill="#DC2626"/>`;
+          out += `<text x="354" y="${cy + 3}" text-anchor="middle" font-size="8" font-weight="700" fill="#FFFFFF">0 vakken!</text>`;
+          ly = geo.isTopBlue ? 94 : 168;
+        }
+        out += `<rect x="${lx}" y="${ly}" width="168" height="42" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" filter="url(#g4-sh)"/>`;
+        out += `<text x="${lx + 84}" y="${ly + 17}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7F1D1D">🔍 ${U.esc(failOpt.failTitle)}</text>`;
+        out += `<text x="${lx + 84}" y="${ly + 32}" text-anchor="middle" font-size="8.5" fill="#991B1B">${U.esc(failOpt.failSub)}</text>`;
+      }
+    } else if (state.revVerified1) {
+      const okY = geo.isTopBlue ? 90 : 186;
+      out += `<rect x="448" y="${okY}" width="158" height="28" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" filter="url(#g4-sh)"/>`;
+      out += `<text x="527" y="${okY + 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#14532D">✓ REV. 1 HERSTELD</text>`;
+    }
+
+    // Illustrated animated Monteur Sam on the mounting drawing!
+    out += samWorkerSvg(state.samPos[0], state.samPos[1], state.samBoardMood);
+
+    // Bottom live Sam telemetry + third-party constraint strip inside the board
+    out += '<rect x="34" y="250" width="392" height="24" rx="5" fill="#0F172A" stroke="#475569"/>';
+    out += `<text x="44" y="266" font-family="ui-monospace,Consolas,monospace" font-size="8.2" font-weight="700" fill="#BAE6FD">${U.esc(state.samBoardMsg.slice(0, 68))}</text>`;
+    out += '<rect x="434" y="250" width="174" height="24" rx="5" fill="#451A03" stroke="#F59E0B" stroke-width="1.3"/>';
+    out += `<text x="521" y="265.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#FDE68A">⏱ ${U.esc(v.thirdShort)}</text>`;
+
     svg.innerHTML = out;
+
+    // Bind SVG switch (click + keyboard Enter/Space)
+    const sw = svg.querySelector('#g4-svg-switch');
+    if (sw) {
+      sw.addEventListener('click', () => toggleSafeMode('switch'));
+      sw.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSafeMode('switch'); }
+      });
+    }
+
+    // Bind direct SVG route corridor badges (click + keyboard Enter/Space)
+    svg.querySelectorAll('[data-svg-rev]').forEach(g => {
+      const pick = () => selectRevOption(g.dataset.svgRev);
+      g.addEventListener('click', pick);
+      g.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+      });
+    });
+  }
+
+  function selectRevOption(revId) {
+    if (state.revVerified1) return;
+    stopAnim();
+    state.revChoice = revId;
+    state.revLocked = false;
+    state.revTestResult = null;
+    state.samDrawProgress = 0;
+    state.samPos = [76, 149];
+    state.samBoardMood = 'neutral';
+    const opt = state.shuffledRev.find(o => o.id === revId);
+    state.samBoardMsg = 'Spoor ' + opt.slotNum + ' gekozen — laat Sam proeflopen of leg veilig vast.';
+    U.playTone('click');
+    root.querySelectorAll('[data-rev]').forEach(b => {
+      const on = b.dataset.rev === revId;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    renderRevBoard();
+    updateActionButtons();
+  }
+
+  function handleRunSam() {
+    const v = VARIANTS[vIdx];
+    const fb = root.querySelector('#g4-fb');
+
+    // Safe state check: running Sam's walkthrough/test requires TEST (AAN)
+    if (state.safeMode) {
+      U.playTone('warn');
+      U.renderFeedback(fb, 'warn', '<strong>Stand VEILIG (UIT) actief:</strong> zet de hoofdschakelaar op <strong>TEST (AAN)</strong> zodat Sam de route live op het bord kan uitvoeren en testen.');
+      return;
+    }
+
+    // Case 1: Retesting the safely locked Rev. 1 route!
+    if (state.revLocked && state.revChoice) {
+      const chosen = state.shuffledRev.find(o => o.id === state.revChoice);
+      if (chosen && chosen.ok) {
+        animateSamAlong(chosen.mode, () => {
+          state.revTestResult = 'ok';
+          state.revVerified1 = true;
+          state.samBoardMood = 'ok';
+          state.samBoardMsg = 'Rev. 1 hertest OK! Sam wacht bij clip D2 op jouw coaching.';
+          U.playTone('ok');
+          root.querySelector('#g4-safety').classList.remove('is-blocked');
+          root.querySelector('#g4-safety').classList.add('is-safe');
+          renderRevBoard();
+          updateChecklist();
+          updateActionButtons();
+          U.renderFeedback(fb, 'ok', '<strong>Herstelde route (Rev. 1) hertest &amp; goedgekeurd!</strong> Sam heeft de route met bereikbare afsluiter uitgevoerd en wacht bij <strong>clip D2</strong>. Herverdeel nu het werkplan rechts en coach Sam.');
+        });
+        return;
+      }
+    }
+
+    // Case 2: Testing a selected revision proposal (proefloop before locking!)
+    if (state.revChoice) {
+      const chosen = state.shuffledRev.find(o => o.id === state.revChoice);
+      animateSamAlong(chosen.mode, () => {
+        if (!chosen.ok) {
+          state.errors++;
+          state.revTestResult = chosen.mode;
+          state.samBoardMood = 'warn';
+          state.samBoardMsg = chosen.samStopMsg;
+          U.playTone('warn');
+          renderRevBoard();
+          updateStats();
+          U.renderFeedback(fb, 'warn', '<strong>' + U.esc(chosen.failMsg) + '</strong> Kies een ander spoor op de tekening en laat Sam opnieuw uitvoeren.');
+        } else {
+          state.revTestResult = null;
+          state.samBoardMood = 'ok';
+          state.samBoardMsg = 'Spoor ' + chosen.slotNum + ' is vrij! Zet op VEILIG (UIT) om Rev. 1 vast te leggen.';
+          U.playTone('ok');
+          renderRevBoard();
+          U.renderFeedback(fb, 'ok', '<strong>Proefloop Spoor ' + chosen.slotNum + ' geslaagd:</strong> geen conflict met Sperzone, Kastzone of Blauw! Zet de hoofdschakelaar op <strong>VEILIG (UIT)</strong> en klik op <strong>2. Revisie vastleggen</strong>.');
+        }
+      });
+      return;
+    }
+
+    // Case 3: Initial Rev. 0 walkthrough (score-neutral proefsimulatie!)
+    animateSamAlong('rev0', () => {
+      state.revTested0 = true;
+      state.revTestResult = 'rev0';
+      state.samBoardMood = 'warn';
+      state.samBoardMsg = 'Stop! Rev. 0 kruist Sperzone Z1 — kies een revisiespoor.';
+      U.playTone('warn');
+      renderRevBoard();
+      updateChecklist();
+      updateActionButtons();
+      U.renderFeedback(fb, 'warn', '<strong>Zichtbaar revisieconflict (Rev. 0 proefloop):</strong> ' + U.esc(v.revFaultDesc) + ' Klik een spoor (Spoor 1–3) op de tekening of hieronder aan en laat Sam uitvoeren.');
+    });
+  }
+
+  function handleLockRevision() {
+    const fb = root.querySelector('#g4-fb');
+    if (!state.revChoice) {
+      U.playTone('warn');
+      U.renderFeedback(fb, 'warn', 'Kies eerst een revisiespoor (Spoor 1, 2 of 3) op de tekening of onder het bord.');
+      return;
+    }
+    // Safe state enforcement: modifying/locking revision on the board requires VEILIG (UIT)!
+    if (!state.safeMode) {
+      state.safetyBlocks++;
+      U.playTone('danger');
+      const strip = root.querySelector('#g4-safety');
+      if (strip) strip.classList.add('is-blocked');
+      U.renderFeedback(fb, 'danger', '<strong>Veiligheidsstop:</strong> zet eerst de hoofdschakelaar op <strong>VEILIG (UIT)</strong> voordat je de revisieroute op het bord vastlegt en aanpast.');
+      updateStats();
+      return;
+    }
+
+    const chosen = state.shuffledRev.find(o => o.id === state.revChoice);
+    if (!chosen.ok) {
+      state.errors++;
+      state.revLocked = false;
+      state.revTestResult = chosen.mode;
+      state.samDrawProgress = 1;
+      state.samWalkMode = chosen.mode;
+      const geo = getGeo(VARIANTS[vIdx].layout);
+      state.samPos = geo.routes[chosen.mode].pts[geo.routes[chosen.mode].pts.length - 1];
+      state.samBoardMood = 'warn';
+      state.samBoardMsg = chosen.samStopMsg;
+      U.playTone('warn');
+      renderRevBoard();
+      updateStats();
+      U.renderFeedback(fb, 'warn', '<strong>Revisie afgekeurd:</strong> ' + U.esc(chosen.failMsg) + ' Kies een conflictvrij spoor.');
+      return;
+    }
+
+    state.revLocked = true;
+    state.revTestResult = null;
+    state.samWalkMode = chosen.mode;
+    state.samDrawProgress = 1;
+    state.samPos = [76, 149];
+    state.samBoardMood = 'neutral';
+    state.samBoardMsg = 'Rev. 1 veilig vastgelegd! Zet schakelaar op TEST (AAN) voor hertest.';
+    U.playTone('ok');
+    root.querySelector('#g4-safety').classList.remove('is-blocked');
+    renderRevBoard();
+    updateChecklist();
+    updateActionButtons();
+    U.renderFeedback(fb, 'info', '<strong>Rev. 1 veilig vastgelegd (VEILIG UIT)!</strong> Zet de schakelaar terug op <strong>TEST (AAN)</strong> en klik <strong>Hertest herstelde route</strong> zodat Sam de herstelde route uitvoert.');
   }
 
   function evaluatePlanning() {
     const v = VARIANTS[vIdx];
     const issues = [];
+    const taskErr = {};
     const clashes = { P1: {}, P2: {} };
-    const slotMap = { P1: {1:[], 2:[], 3:[]}, P2: {1:[], 2:[], 3:[]} };
+    const slotMap = { P1: { 1: [], 2: [], 3: [] }, P2: { 1: [], 2: [], 3: [] } };
 
-    for (const t of v.tasks) {
+    v.tasks.forEach(t => {
       const a = state.assign[t.id];
-      if (!a.role || !a.block) {
-        issues.push('Nog niet alle taken hebben zowel een rol als een tijdblok.');
-        return { issues, slotMap, clashes };
-      }
-      slotMap[a.role][a.block].push(t);
-    }
+      if (a.role && a.block) slotMap[a.role][a.block].push(t);
+    });
 
     // 1. Role boundary check (P1 25350 vs P2 25835)
     v.tasks.forEach(t => {
       if (state.assign[t.id].role !== t.reqRole) {
-        issues.push('Rolverdeling: "' + t.name + '" hoort bij ' + (t.reqRole === 'P1' ? 'Sam (P1 · 25350)' : 'Jij (P2 · 25835)') + '.');
+        taskErr[t.id] = true;
+        issues.push('Rolbegrenzing: "' + t.name + '" hoort bij ' + (t.reqRole === 'P1' ? 'Sam (P1 · 25350)' : 'Jij (P2 · 25835)') + '.');
       }
     });
 
-    // 2. Double booking check (max 1 task per person per block)
+    // 2. Double booking check
     ['P1', 'P2'].forEach(r => {
       [1, 2, 3].forEach(b => {
         if (slotMap[r][b].length > 1) {
           clashes[r][b] = true;
-          issues.push((r === 'P1' ? 'Sam (P1)' : 'Jij (P2)') + ' heeft dubbel werk in Blok ' + b + '.');
+          slotMap[r][b].forEach(t => { taskErr[t.id] = true; });
+          issues.push((r === 'P1' ? 'Sam (P1)' : 'Jij (P2)') + ' staat dubbel ingepland in Blok ' + b + '.');
         }
       });
     });
 
-    // 3. Third party deadline / availability check (Blok 3)
+    // 3. Third party deadline / availability in Blok 3
     v.tasks.forEach(t => {
       const a = state.assign[t.id];
       if (t.mustBeforeThird && a.block >= v.thirdBlock) {
         clashes[a.role][a.block] = true;
-        issues.push('Tijdconflict in Blok 3: "' + t.name + '" moet klaar zijn vóór 11:30 (' + v.thirdLabel + ').');
+        taskErr[t.id] = true;
+        issues.push('Tijdconflict Blok 3: "' + t.name + '" moet klaar zijn vóór 11:30 (' + v.thirdLabel + ').');
       }
       if (v.p1UnavailableBlock3 && a.role === 'P1' && a.block === 3) {
         clashes.P1[3] = true;
-        issues.push('Capaciteitsconflict: Sam (P1) is in Blok 3 niet meer beschikbaar.');
+        taskErr[t.id] = true;
+        issues.push('Capaciteitsconflict: Sam (P1) is vrij in Blok 3.');
       }
     });
 
-    // 4. Task dependency / sequence check
+    // 4. Sequence check
     v.tasks.forEach(t => {
       if (t.afterTask) {
         const bCur = state.assign[t.id].block;
         const bPre = state.assign[t.afterTask].block;
         if (bCur <= bPre) {
           clashes[state.assign[t.id].role][bCur] = true;
-          issues.push('Volgordefout: "' + t.name + '" moet in een later tijdblok dan de voorgaande montage.');
+          taskErr[t.id] = true;
+          issues.push('Volgordefout: "' + t.name + '" moet ná de bijbehorende montage worden ingepland.');
         }
       }
     });
 
-    return { issues, slotMap, clashes };
+    return { issues, slotMap, clashes, taskErr };
   }
 
-  function updateTimeline() {
+  function renderPlanbord() {
     const v = VARIANTS[vIdx];
     const el = root.querySelector('#g4-tl');
     if (!el) return;
-    const { slotMap, clashes } = evaluatePlanning();
+    const { slotMap, clashes, taskErr } = evaluatePlanning();
+
     const cell = (r, b) => {
       const list = slotMap[r][b];
-      const clash = clashes[r][b];
-      const bg = clash ? '#FEE2E2' : (list.length ? (r === 'P1' ? '#E0F2FE' : '#CCFBF1') : '#FFFFFF');
-      const bd = clash ? '#DC2626' : (list.length ? (r === 'P1' ? '#0284C7' : '#0F766E') : '#CBD5E1');
-      const txt = list.length ? list.map(t => t.id.toUpperCase()).join('+') : (v.p1UnavailableBlock3 && r === 'P1' && b === 3 ? 'Vrij' : '—');
-      return `<div style="padding:4px 5px;border-radius:4px;text-align:center;font-size:0.75rem;font-weight:700;background:${bg};border:1.5px solid ${bd};color:#1E293B;">${txt}${clash ? ' ⚠' : ''}</div>`;
+      const doubleBooked = list.length > 1;
+      // Anti-spoiler: only flag role/order/deadline clash after confirm attempt (double booking always visible as calendar overlap)
+      const showClash = doubleBooked || (state.planEvaluated && clashes[r][b]);
+      const isThirdSlot = b === v.thirdBlock && list.length === 0;
+      let cls = 'g4-mcell';
+      if (showClash) cls += ' is-clash';
+      else if (list.length) cls += (r === 'P1' ? ' is-p1' : ' is-p2');
+      else if (isThirdSlot && (v.p1UnavailableBlock3 ? r === 'P1' : true)) cls += ' is-third-empty';
+      const txt = list.length
+        ? list.map(t => t.id.toUpperCase()).join('+') + (showClash ? ' ⚠' : '')
+        : (v.p1UnavailableBlock3 && r === 'P1' && b === 3 ? 'Vrij' : (b === 3 && !v.p1UnavailableBlock3 ? 'Derden' : '—'));
+      return `<div class="${cls}">${txt}</div>`;
     };
+
     el.innerHTML = `
-      <div style="font-size:0.79rem;color:var(--text-muted);margin-bottom:6px;"><strong>Tijdblok-overzicht:</strong> ${U.esc(v.thirdLabel)}</div>
-      <div style="display:grid;grid-template-columns:56px 1fr 1fr 1fr;gap:5px;align-items:center;font-size:0.73rem;font-weight:700;margin-bottom:4px;color:var(--text-muted);">
-        <span></span><span style="text-align:center;">Blok 1 (08–10)</span><span style="text-align:center;">Blok 2 (10–11:30)</span><span style="text-align:center;">Blok 3 (11:30–13)</span>
+      <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+        <span><strong>Planbord (herverdeel Rev. 0):</strong> ${U.esc(v.thirdLabel)}</span>
       </div>
-      <div style="display:grid;grid-template-columns:56px 1fr 1fr 1fr;gap:5px;align-items:center;margin-bottom:4px;">
-        <span style="font-size:0.76rem;font-weight:700;">Sam P1</span>${cell('P1',1)}${cell('P1',2)}${cell('P1',3)}
+      <div class="g4-mgrid" style="margin-bottom:4px;">
+        <span></span>
+        <span class="g4-mhead">Blok 1 (08–10)</span>
+        <span class="g4-mhead">Blok 2 (10–11:30)</span>
+        <span class="g4-mhead is-third">Blok 3 (11:30–13)</span>
       </div>
-      <div style="display:grid;grid-template-columns:56px 1fr 1fr 1fr;gap:5px;align-items:center;">
-        <span style="font-size:0.76rem;font-weight:700;">Jij P2</span>${cell('P2',1)}${cell('P2',2)}${cell('P2',3)}
+      <div class="g4-mgrid" style="margin-bottom:4px;">
+        <span style="font-size:0.74rem;font-weight:700;">Sam P1</span>${cell('P1', 1)}${cell('P1', 2)}${cell('P1', 3)}
+      </div>
+      <div class="g4-mgrid">
+        <span style="font-size:0.74rem;font-weight:700;">Jij P2</span>${cell('P2', 1)}${cell('P2', 2)}${cell('P2', 3)}
       </div>
     `;
+
+    // Sync row highlights & pressed states
+    v.tasks.forEach(t => {
+      const row = root.querySelector(`[data-trow="${t.id}"]`);
+      if (row) row.classList.toggle('has-err', !!(state.planEvaluated && taskErr[t.id]));
+      const a = state.assign[t.id];
+      root.querySelectorAll(`[data-role-pick="${t.id}"]`).forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.val === a.role));
+      });
+      root.querySelectorAll(`[data-block-pick="${t.id}"]`).forEach(btn => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.val) === a.block));
+      });
+    });
   }
 
   function updateCoachPortrait() {
@@ -3324,70 +3920,32 @@ window.KD23333_GAMES.game4 = function (root, opts) {
     if (rep) { rep.hidden = !state.samReply; rep.textContent = state.samReply; }
   }
 
-  function updateChecklist() {
-    const v = VARIANTS[vIdx];
-    const el = root.querySelector('#g4-chk');
-    if (!el) return;
-    const allAssigned = v.tasks.every(t => state.assign[t.id].role && state.assign[t.id].block);
-    const items = [
-      [state.revTested0, 'Rev. 0 proefgetest (fout zichtbaar)'],
-      [state.revVerified1, 'Revisieroute getoetst & hertest'],
-      [allAssigned, 'Rol én tijdblok gekozen voor alle 4 taken'],
-      [state.checkedOk, 'Planning & coaching bevestigd']
-    ];
-    el.innerHTML = items.map(([done, txt]) => `<li class="${done ? 'is-done' : ''}"><span class="chk-mark" aria-hidden="true">${done ? '✓' : ''}</span><span>${txt}</span></li>`).join('');
+  function updateActionButtons() {
+    const runBtn = root.querySelector('#g4-run-sam');
+    const lockBtn = root.querySelector('#g4-lock-rev');
+    if (runBtn) {
+      if (state.revVerified1) runBtn.textContent = '✓ Route hertest (Rev. 1)';
+      else if (state.revLocked) runBtn.textContent = '▶ 3. Hertest herstelde route (TEST)';
+      else if (state.revChoice) runBtn.textContent = '▶ Laat Sam gekozen spoor uitvoeren';
+      else runBtn.textContent = '▶ 1. Laat Sam Rev. 0 uitvoeren';
+      runBtn.disabled = state.revVerified1;
+    }
+    if (lockBtn) {
+      lockBtn.textContent = state.revLocked ? '✓ Rev. 1 vastgelegd' : '✓ 2. Revisie vastleggen (VEILIG)';
+      lockBtn.disabled = state.revVerified1;
+    }
   }
 
-  function handleCheckAll() {
-    const v = VARIANTS[vIdx];
-    const fb = root.querySelector('#g4-fb');
-
-    if (!state.revVerified1) {
-      state.safetyBlocks++;
-      U.playTone('danger');
-      root.querySelector('#g4-safety').classList.add('is-blocked');
-      U.renderFeedback(fb, 'danger', '<strong>Veiligheidsblokkade:</strong> je mag geen werkplan bevestigen voordat de tekeningfout in Rev. 0 is gereviseerd en met een geslaagde hertest op het bord is aangetoond.');
-      updateStats();
-      return;
-    }
-
-    const { issues } = evaluatePlanning();
-    updateTimeline();
-    if (issues.length) {
-      state.errors++;
-      U.playTone('warn');
-      U.renderFeedback(fb, 'warn', '<strong>Plannings- of rolknelpunt:</strong> ' + issues[0]);
-      updateStats();
-      return;
-    }
-
-    if (!state.coachChoice) {
-      state.errors++; U.playTone('warn');
-      U.renderFeedback(fb, 'warn', 'Kies in Stap 3 nog jouw begeleidende reactie aan Sam.');
-      updateStats(); return;
-    }
-    const chosenCoach = v.coachOptions.find(c => c.id === state.coachChoice);
-    if (!chosenCoach.ok) {
-      state.samMood = 'warn';
-      state.samReply = 'Gevolg bij Sam: "' + chosenCoach.consequence + '"';
-      updateCoachPortrait();
-      state.errors++; U.playTone('warn');
-      U.renderFeedback(fb, 'warn', '<strong>Coaching bijstellen:</strong> ' + U.esc(chosenCoach.consequence) + ' Kies een aanpak die Sam veilig en zelfstandig verder helpt.');
-      updateStats(); return;
-    }
-
-    state.checkedOk = true;
-    state.samMood = 'ok';
-    state.samReply = chosenCoach.reply;
-    root.querySelector('#g4-safety').classList.remove('is-blocked');
-    root.querySelector('#g4-safety').classList.add('is-safe');
-    U.playTone('ok');
-    U.saveProgress('game4', { variant: v.code, errors: state.errors });
-    U.renderFeedback(fb, 'ok', '<strong>Werkplan &amp; coaching goedgekeurd (' + v.code + ')!</strong> Revisieroute is hertest, tijdblokken en rollen (25350/25835) zijn conflictvrij en Sam kan zelfstandig verder.');
-    updateCoachPortrait();
-    updateChecklist();
-    updateStats();
-    if (opts && opts.onComplete) opts.onComplete('game4');
+  function updateChecklist() {
+    const el = root.querySelector('#g4-chk');
+    if (!el) return;
+    const items = [
+      [state.revTested0, 'Rev. 0 conflict getest'],
+      [state.revLocked, 'Rev. 1 veilig vastgelegd'],
+      [state.revVerified1, 'Herstelde route hertest'],
+      [state.checkedOk, 'Werkplan & coaching OK']
+    ];
+    el.innerHTML = items.map(([done, txt]) => `<li class="${done ? 'is-done' : ''}"><span class="chk-mark" aria-hidden="true">${done ? '✓' : ''}</span><span>${txt}</span></li>`).join('');
   }
 
   function updateStats() {
@@ -3397,7 +3955,75 @@ window.KD23333_GAMES.game4 = function (root, opts) {
     if (elProg) elProg.textContent = state.checkedOk ? 'Status: ✓ Afgerond' : 'Status: Bezig';
   }
 
+  function handleCheckAll() {
+    const v = VARIANTS[vIdx];
+    const fb = root.querySelector('#g4-fb');
+
+    // Safe state 2: never confirm workplan before Rev. 1 is locked AND hertest!
+    if (!state.revVerified1) {
+      state.safetyBlocks++;
+      U.playTone('danger');
+      root.querySelector('#g4-safety').classList.add('is-blocked');
+      U.renderFeedback(fb, 'danger', '<strong>Veiligheidsblokkade:</strong> je mag geen werkplan bevestigen voordat de tekeningfout veilig is gereviseerd (VEILIG UIT) én door Sam is hertest (TEST AAN).');
+      updateStats();
+      return;
+    }
+
+    state.planEvaluated = true;
+    const { issues } = evaluatePlanning();
+    renderPlanbord();
+    if (issues.length) {
+      state.errors++;
+      U.playTone('warn');
+      U.renderFeedback(fb, 'warn', '<strong>Werkplan nog niet conflict-vrij:</strong> ' + U.esc(issues[0]) + ' Pas de gemarkeerde taak direct op het planbord aan.');
+      updateStats();
+      return;
+    }
+
+    if (!state.coachChoice) {
+      state.errors++;
+      U.playTone('warn');
+      U.renderFeedback(fb, 'warn', 'Kies in onderdeel 3 nog jouw gerichte coachingreactie aan Sam over clip D2.');
+      updateStats();
+      return;
+    }
+
+    const chosenCoach = v.coachOptions.find(c => c.id === state.coachChoice);
+    if (!chosenCoach.ok) {
+      state.samMood = 'warn';
+      state.samBoardMood = 'warn';
+      state.samBoardMsg = 'Sam twijfelt nog bij clip D2 — stel je coaching bij.';
+      state.samReply = 'Gevolg bij Sam: "' + chosenCoach.consequence + '"';
+      updateCoachPortrait();
+      renderRevBoard();
+      state.errors++;
+      U.playTone('warn');
+      U.renderFeedback(fb, 'warn', '<strong>Coaching bijstellen:</strong> ' + U.esc(chosenCoach.consequence) + ' Kies een aanpak waarbij Sam zelf veilig herstelt.');
+      updateStats();
+      return;
+    }
+
+    // Full completion!
+    state.checkedOk = true;
+    state.d2Secured = true;
+    state.samMood = 'ok';
+    state.samBoardMood = 'ok';
+    state.samBoardMsg = 'Rev. 1 hertest, clip D2 geborgd & werkplan conflictvrij!';
+    state.samReply = chosenCoach.reply;
+    root.querySelector('#g4-safety').classList.remove('is-blocked');
+    root.querySelector('#g4-safety').classList.add('is-safe');
+    U.playTone('ok');
+    U.saveProgress('game4', { variant: v.code, errors: state.errors });
+    U.renderFeedback(fb, 'ok', '<strong>Werkplan &amp; coaching goedgekeurd (' + U.esc(v.code) + ')!</strong> Sam heeft de herstelde route uitgevoerd, clip D2 zelf geborgd en de herverdeling (25350/25835 + derden) is conflictvrij.');
+    renderRevBoard();
+    updateCoachPortrait();
+    updateChecklist();
+    updateStats();
+    if (opts && opts.onComplete) opts.onComplete('game4');
+  }
+
   function render() {
+    injectLocalStyles();
     const v = VARIANTS[vIdx];
     root.innerHTML = `
       <div class="task-bar">
@@ -3418,54 +4044,55 @@ window.KD23333_GAMES.game4 = function (root, opts) {
             <button type="button" class="btn btn-sm" id="g4-reset">↻ Opnieuw</button>
           </div>
         </div>
-        <div class="safety-strip ${state.revVerified1 ? 'is-safe' : ''}" id="g4-safety">
-          <span>🛡 <strong>Veiligheids- &amp; kwaliteitsregel:</strong> een foutieve tekening (Rev. 0) mag nooit naar uitvoering. Test Rev. 0, beoordeel de 3 revisievoorstellen op het bord en hertest vóór de planning.</span>
+        <div class="safety-strip" id="g4-safety">
+          <span>🛡 <strong>Veiligheid:</strong> test/hertest op <strong>TEST (AAN)</strong>; leg Rev. 1 alléén vast op <strong>VEILIG (UIT)</strong>. Geen werkplan op Rev. 0.</span>
+          <button type="button" class="btn btn-sm btn-primary" id="g4-mode-btn">⚡ Stand: TEST (AAN) → Zet op VEILIG</button>
         </div>
         <div class="help-panel" id="g4-help" hidden>
           <strong>Kort stappenplan:</strong>
           <ol>
-            <li>Klik <em>1. Test Rev. 0</em> (proefsimulatie), klik een revisievoorstel aan om de route op het bord te zien en klik <em>2. Toepassen &amp; testen</em>.</li>
-            <li>Kies per taak zowel de <strong>Rol</strong> (Sam P1 / Jij P2) als het <strong>Tijdblok</strong> (let op volgorde én derde partij in Blok 3!).</li>
-            <li>Kies de coachingreactie waarmee Sam leert én veilig zelf herstelt, en bevestig.</li>
+            <li>Klik <em>1. Laat Sam Rev. 0 uitvoeren</em> (TEST AAN) om het revisieconflict in het werkbeeld te zien.</li>
+            <li>Klik een spoor (<code>Spoor 1–3</code>) direct op de tekening of hieronder, laat Sam proeflopen, zet op <strong>VEILIG (UIT)</strong> om het vrije spoor vast te leggen en schakel terug naar <strong>TEST (AAN)</strong> voor de hertest.</li>
+            <li>Herverdeel rechts het foutieve Rev. 0-werkplan op <strong>Rol (P1/P2)</strong> en <strong>Blok (B1–B3)</strong>, kies de juiste coaching voor Sam bij clip D2 en bevestig.</li>
           </ol>
         </div>
       </div>
 
-      <div class="work-grid">
+      <div class="g4-grid">
         <div class="stack">
           <div class="card">
             <div id="g4-fb" class="feedback-box" role="status" aria-live="polite">
               <span class="fb-icon" aria-hidden="true">ℹ</span>
-              <div>Start met <strong>1. Test Rev. 0</strong> (proefsimulatie, telt niet mee) en vergelijk daarna de 3 revisieroutes direct op het montagebord.</div>
+              <div>Start met <strong>1. Laat Sam Rev. 0 uitvoeren</strong> (proefloop, telt niet mee) om het revisieconflict live op de montagetekening te zien.</div>
             </div>
-            <h3 class="card-title">1. Revisieroute kiezen &amp; live testen (P2-K1-W1)</h3>
-            <p style="margin:0 0 8px;font-size:0.88rem;color:var(--text-muted);">${U.esc(v.revFaultDesc)}</p>
-            <div class="board-wrap" style="margin-bottom:9px;">
-              <svg id="g4-svg" class="board-svg" viewBox="0 0 580 236" role="img" aria-label="Donker revisiebord met live voorvertoning van revisieroutes"></svg>
+            <div class="board-wrap" style="margin-bottom:8px;">
+              <svg id="g4-svg" class="board-svg" viewBox="0 0 640 296" role="group" aria-label="Geïllustreerde montagetekening met monteur Sam, Sperzone Z1, Kastzone, Blauw-spoor en hoofdschakelaar"></svg>
             </div>
-            <div class="toolbar" style="margin-bottom:9px;">
-              <button type="button" class="btn btn-sm" id="g4-test0">▶ 1. Test Rev. 0 (proefsimulatie)</button>
-              <button type="button" class="btn btn-sm btn-primary" id="g4-test1">✓ 2. Revisie toepassen &amp; opnieuw testen</button>
+            <div class="toolbar" style="margin-bottom:8px;">
+              <button type="button" class="btn btn-sm btn-primary" id="g4-run-sam">▶ 1. Laat Sam Rev. 0 uitvoeren</button>
+              <button type="button" class="btn btn-sm" id="g4-lock-rev">✓ 2. Revisie vastleggen (VEILIG)</button>
             </div>
-            <div class="choice-list" role="radiogroup" aria-label="Revisievoorstel kiezen">
+            <div class="g4-route-row" role="radiogroup" aria-label="Revisieroute kiezen">
               ${state.shuffledRev.map(opt => `
-                <button type="button" class="choice-btn" data-rev="${opt.id}" aria-pressed="false">${U.esc(opt.text)}</button>
+                <button type="button" class="g4-route-btn" data-rev="${opt.id}" aria-pressed="false">
+                  <span class="g4-route-tag">Spoor ${opt.slotNum}</span><br>${U.esc(opt.text)}
+                </button>
               `).join('')}
             </div>
           </div>
 
           <div class="card">
-            <h3 class="card-title">3. Monteur Sam coachen (P2-K1-W4)</h3>
-            <div class="coach-scene">
+            <h3 class="card-title" style="margin-bottom:6px;">3. Monteur Sam gericht coachen bij clip D2 (P2-K1-W4)</h3>
+            <div class="coach-scene" style="margin-bottom:7px;padding:8px;">
               <div class="coach-avatar" id="g4-avatar"></div>
-              <div style="font-size:0.89rem;">
+              <div style="font-size:0.83rem;line-height:1.35;">
                 <div>${U.esc(v.coachPrompt)}</div>
-                <div id="g4-sam-reply" style="margin-top:6px;padding:6px 8px;border-radius:5px;background:#FFFFFF;border:1px solid var(--border);font-weight:600;" hidden></div>
+                <div id="g4-sam-reply" style="margin-top:5px;padding:5px 7px;border-radius:5px;background:#FFFFFF;border:1px solid var(--border);font-weight:600;" hidden></div>
               </div>
             </div>
-            <div class="choice-list" role="radiogroup" aria-label="Coachingreactie kiezen">
+            <div class="g4-coach-list" role="radiogroup" aria-label="Coachingreactie aan Sam kiezen">
               ${state.shuffledCoach.map(c => `
-                <button type="button" class="choice-btn" data-coach="${c.id}" aria-pressed="false">${U.esc(c.text)}</button>
+                <button type="button" class="g4-coach-btn" data-coach="${c.id}" aria-pressed="false">${U.esc(c.text)}</button>
               `).join('')}
             </div>
           </div>
@@ -3473,22 +4100,23 @@ window.KD23333_GAMES.game4 = function (root, opts) {
 
         <div class="stack">
           <div class="clipboard-card">
-            <h3 class="card-title">📅 2. Taakverdeling &amp; Tijdblok-planning (P2-K1-W4)</h3>
-            <div class="tl-box" id="g4-tl"></div>
-            <div class="stack" style="gap:7px;">
+            <h3 class="card-title" style="margin-bottom:6px;">📅 2. Werk herverdelen op Planbord (P2-K1-W4)</h3>
+            <div class="g4-matrix" id="g4-tl"></div>
+            <div class="stack" style="gap:6px;">
               ${v.tasks.map(t => `
-                <div style="padding:8px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface);">
-                  <div style="font-size:0.86rem;font-weight:700;margin-bottom:5px;"><span class="tag" style="margin-right:4px;">${t.id.toUpperCase()}</span> ${U.esc(t.name)}</div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-                    <select class="input-select" data-task-role="${t.id}" aria-label="Rol voor ${U.esc(t.name)}" style="font-size:0.83rem;min-height:36px;">
-                      <option value="">Kies rol…</option>
-                      <option value="P1">Sam (P1 · 25350)</option>
-                      <option value="P2">Jij (P2 · 25835)</option>
-                    </select>
-                    <select class="input-select" data-task-block="${t.id}" aria-label="Tijdblok voor ${U.esc(t.name)}" style="font-size:0.83rem;min-height:36px;">
-                      <option value="0">Kies blok…</option>
-                      ${BLOCKS.map(b => `<option value="${b.id}">${b.label}</option>`).join('')}
-                    </select>
+                <div class="g4-trow" data-trow="${t.id}">
+                  <div class="g4-ttop">
+                    <span class="tag">${t.id.toUpperCase()}</span>
+                    <span>${U.esc(t.name)}</span>
+                  </div>
+                  <div class="g4-tctrls">
+                    <div class="g4-seg" role="group" aria-label="Rol voor ${U.esc(t.name)}">
+                      <button type="button" class="is-p1" data-role-pick="${t.id}" data-val="P1" aria-pressed="false">Sam P1</button>
+                      <button type="button" class="is-p2" data-role-pick="${t.id}" data-val="P2" aria-pressed="false">Jij P2</button>
+                    </div>
+                    <div class="g4-seg" role="group" aria-label="Tijdblok voor ${U.esc(t.name)}">
+                      ${BLOCKS.map(b => `<button type="button" class="is-blk" data-block-pick="${t.id}" data-val="${b.id}" aria-pressed="false">${b.short}</button>`).join('')}
+                    </div>
                   </div>
                 </div>
               `).join('')}
@@ -3496,8 +4124,7 @@ window.KD23333_GAMES.game4 = function (root, opts) {
           </div>
 
           <div class="card">
-            <h3 class="card-title">✓ Voortgang &amp; Bevestigen</h3>
-            <ul class="checklist" id="g4-chk" style="margin-bottom:10px;"></ul>
+            <ul class="g4-chk-inline" id="g4-chk"></ul>
             <div class="toolbar">
               <button type="button" class="btn btn-primary" id="g4-check">✓ Werkplan &amp; coaching bevestigen</button>
               <button type="button" class="btn btn-sm" id="g4-hint-btn">? Hint</button>
@@ -3515,65 +4142,26 @@ window.KD23333_GAMES.game4 = function (root, opts) {
       </div>
     `;
 
-    root.querySelector('#g4-test0').addEventListener('click', () => {
-      state.revTested0 = true;
-      state.revChoice = null;
-      state.revTestResult = null;
-      root.querySelectorAll('[data-rev]').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
-      U.playTone('warn');
-      renderRevBoard();
-      updateChecklist();
-      U.renderFeedback(root.querySelector('#g4-fb'), 'warn', '<strong>Zichtbaar gevolg (proefsimulatie Rev. 0):</strong> ' + U.esc(v.revFaultDesc) + ' Klik een revisievoorstel aan om het op het bord te bekijken en klik dan op testen.');
+    root.querySelector('#g4-mode-btn').addEventListener('click', () => toggleSafeMode('btn'));
+    root.querySelector('#g4-run-sam').addEventListener('click', handleRunSam);
+    root.querySelector('#g4-lock-rev').addEventListener('click', handleLockRevision);
+    root.querySelectorAll('[data-rev]').forEach(btn => {
+      btn.addEventListener('click', () => selectRevOption(btn.dataset.rev));
     });
 
-    root.querySelectorAll('[data-rev]').forEach(btn => {
+    root.querySelectorAll('[data-role-pick]').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.revChoice = btn.dataset.rev;
-        state.revTestResult = null;
-        state.revVerified1 = false;
+        state.assign[btn.dataset.rolePick].role = btn.dataset.val;
         U.playTone('click');
-        root.querySelectorAll('[data-rev]').forEach(b => {
-          const on = b.dataset.rev === state.revChoice;
-          b.classList.toggle('selected', on);
-          b.setAttribute('aria-pressed', String(on));
-        });
-        renderRevBoard();
+        renderPlanbord();
       });
     });
-
-    root.querySelector('#g4-test1').addEventListener('click', () => {
-      const fb = root.querySelector('#g4-fb');
-      if (!state.revChoice) {
-        U.playTone('warn');
-        U.renderFeedback(fb, 'warn', 'Kies eerst een revisievoorstel onder het bord.');
-        return;
-      }
-      const chosen = v.revOptions.find(o => o.id === state.revChoice);
-      if (!chosen.ok) {
-        state.errors++;
-        state.revTestResult = chosen.mode;
-        state.revVerified1 = false;
-        U.playTone('warn');
-        renderRevBoard();
-        U.renderFeedback(fb, 'warn', '<strong>' + U.esc(chosen.failMsg) + '</strong> Kies een ander voorstel en test opnieuw.');
-        updateStats();
-        return;
-      }
-      state.revTestResult = 'ok';
-      state.revVerified1 = true;
-      U.playTone('ok');
-      root.querySelector('#g4-safety').classList.remove('is-blocked');
-      root.querySelector('#g4-safety').classList.add('is-safe');
-      renderRevBoard();
-      updateChecklist();
-      U.renderFeedback(fb, 'ok', '<strong>Revisie hertest en goedgekeurd!</strong> Route houdt zowel Sperzone, Kastzone als Blauw-spoor vrij. Plan nu de 4 taken en coach Sam.');
-    });
-
-    root.querySelectorAll('[data-task-role]').forEach(sel => {
-      sel.addEventListener('change', () => { state.assign[sel.dataset.taskRole].role = sel.value; U.playTone('click'); updateTimeline(); updateChecklist(); });
-    });
-    root.querySelectorAll('[data-task-block]').forEach(sel => {
-      sel.addEventListener('change', () => { state.assign[sel.dataset.taskBlock].block = Number(sel.value); U.playTone('click'); updateTimeline(); updateChecklist(); });
+    root.querySelectorAll('[data-block-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.assign[btn.dataset.blockPick].block = Number(btn.dataset.val);
+        U.playTone('click');
+        renderPlanbord();
+      });
     });
 
     root.querySelectorAll('[data-coach]').forEach(btn => {
@@ -3589,14 +4177,29 @@ window.KD23333_GAMES.game4 = function (root, opts) {
     });
 
     root.querySelector('#g4-check').addEventListener('click', handleCheckAll);
-    root.querySelector('#g4-hint-btn').addEventListener('click', () => { state.hintOpen = !state.hintOpen; root.querySelector('#g4-hint-box').hidden = !state.hintOpen; });
-    root.querySelector('#g4-gloss-btn').addEventListener('click', () => { state.glossOpen = !state.glossOpen; root.querySelector('#g4-gloss-box').hidden = !state.glossOpen; root.querySelector('#g4-gloss-btn').setAttribute('aria-expanded', String(state.glossOpen)); });
-    root.querySelector('#g4-help-btn').addEventListener('click', () => { state.helpOpen = !state.helpOpen; root.querySelector('#g4-help').hidden = !state.helpOpen; root.querySelector('#g4-help-btn').setAttribute('aria-expanded', String(state.helpOpen)); });
-    root.querySelector('#g4-reset').addEventListener('click', () => { U.playTone('click'); initVariant(U.nextVariantIndex(vIdx, VARIANTS.length)); });
+    root.querySelector('#g4-hint-btn').addEventListener('click', () => {
+      state.hintOpen = !state.hintOpen;
+      root.querySelector('#g4-hint-box').hidden = !state.hintOpen;
+    });
+    root.querySelector('#g4-gloss-btn').addEventListener('click', () => {
+      state.glossOpen = !state.glossOpen;
+      root.querySelector('#g4-gloss-box').hidden = !state.glossOpen;
+      root.querySelector('#g4-gloss-btn').setAttribute('aria-expanded', String(state.glossOpen));
+    });
+    root.querySelector('#g4-help-btn').addEventListener('click', () => {
+      state.helpOpen = !state.helpOpen;
+      root.querySelector('#g4-help').hidden = !state.helpOpen;
+      root.querySelector('#g4-help-btn').setAttribute('aria-expanded', String(state.helpOpen));
+    });
+    root.querySelector('#g4-reset').addEventListener('click', () => {
+      U.playTone('click');
+      initVariant(U.nextVariantIndex(vIdx, VARIANTS.length));
+    });
 
     renderRevBoard();
-    updateTimeline();
+    renderPlanbord();
     updateCoachPortrait();
+    updateActionButtons();
     updateChecklist();
     updateStats();
   }
@@ -4537,7 +5140,7 @@ window.KD23333_GAMES.game5 = function (root, opts) {
 
 (function () {
   const U = window.KD23333;
-  const CARDS = [{"id": "game1", "peek": "01", "num": "Oefening 1", "title": "Tekening lezen & Route uitzetten", "role": "P1 Monteur (25350 · niv. 2)", "wp": "P1-K1-W1 (p. 17)", "time": "5–8 min", "desc": "Lees de routekaart, meet tussenvakken met de rolmaat, leg Blauw en Oranje rond de Sperzone met een bereikbare hoofdafsluiter en tel je modules.", "exam": false, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><path d=\"M22 20 H168 V36 H238\" fill=\"none\" stroke=\"#0284C7\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"102\" y=\"28\" width=\"44\" height=\"18\" rx=\"3\" fill=\"#FEF3C7\" stroke=\"#F59E0B\"/><text x=\"124\" y=\"40\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"#78350F\">SPER</text><path d=\"M22 56 H238\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"76\" cy=\"20\" r=\"7\" fill=\"#14B8A6\" stroke=\"#FFF\" stroke-width=\"1.2\"/></svg>"}, {"id": "game2", "peek": "02", "num": "Oefening 2", "title": "Modulair Montagebord Koppelen", "role": "P1/P2 (25350 / 25835)", "wp": "B1-K1-W3/W4 (p. 12–13)", "time": "6–10 min", "desc": "Combineer de stuklijst met het montagebord, klik of sleep de juiste koppelingstypes (Klik/Klem/Mof), draai de richtingsklep, borg de U-beugels en test.", "exam": false, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><line x1=\"16\" y1=\"24\" x2=\"230\" y2=\"24\" stroke=\"#64748B\" stroke-width=\"6\"/><rect x=\"26\" y=\"12\" width=\"52\" height=\"24\" rx=\"5\" fill=\"#0284C7\"/><rect x=\"86\" y=\"14\" width=\"12\" height=\"20\" rx=\"3\" fill=\"#15803D\"/><rect x=\"106\" y=\"12\" width=\"52\" height=\"24\" rx=\"5\" fill=\"#0F766E\"/><rect x=\"174\" y=\"12\" width=\"56\" height=\"24\" rx=\"5\" fill=\"#0F172A\" stroke=\"#FDE047\" stroke-width=\"1.5\"/><text x=\"202\" y=\"28\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#FDE047\">→</text><rect x=\"64\" y=\"44\" width=\"110\" height=\"18\" rx=\"5\" fill=\"#D97706\"/></svg>"}, {"id": "game3", "peek": "03", "num": "Oefening 3", "title": "Testkaart vergelijken & verbinding herstellen", "role": "P1/P2 (25350 / 25835)", "wp": "B1-K1-W5 (p. 13)", "time": "6–10 min", "desc": "Bedien de digitale testpen met LCD-display op M1–M6, vergelijk met de testkaart, herstel de ontbrekende verbinding veilig (UIT) en hertest het bord.", "exam": false, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><line x1=\"20\" y1=\"24\" x2=\"104\" y2=\"24\" stroke=\"#0284C7\" stroke-width=\"6\"/><line x1=\"154\" y1=\"24\" x2=\"240\" y2=\"24\" stroke=\"#64748B\" stroke-width=\"6\"/><rect x=\"108\" y=\"12\" width=\"42\" height=\"24\" rx=\"4\" fill=\"#0F172A\" stroke=\"#F87171\" stroke-dasharray=\"3 2\"/><text x=\"129\" y=\"27\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"#FCA5A5\">G1</text><circle cx=\"60\" cy=\"24\" r=\"9\" fill=\"#DCFCE7\" stroke=\"#16A34A\"/><circle cx=\"196\" cy=\"24\" r=\"9\" fill=\"#FEE2E2\" stroke=\"#DC2626\"/><rect x=\"24\" y=\"46\" width=\"94\" height=\"18\" rx=\"4\" fill=\"#BBF7D0\"/><text x=\"71\" y=\"58\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"8.5\" font-weight=\"700\" fill=\"#064E3B\">LCD: ONDERBR.</text></svg>"}, {"id": "game4", "peek": "04", "num": "Oefening 4", "title": "Revisie toetsen, werk verdelen & coachen", "role": "P2 Eerste monteur woning (25835 · niv. 3)", "wp": "P2-K1-W1/W4 (p. 20–22)", "time": "6–10 min", "desc": "Test de fout in Rev. 0, pas Revisie Rev. 1 toe en hertest, verdeel taken op de tijdlijn (25350/25835 + derden) en coach collega Sam.", "exam": false, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><path d=\"M18 32 H76 V14 H146 V32 H242\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"6\" stroke-linejoin=\"round\"/><rect x=\"92\" y=\"26\" width=\"38\" height=\"18\" rx=\"3\" fill=\"#FEF3C7\" stroke=\"#F59E0B\"/><rect x=\"24\" y=\"50\" width=\"96\" height=\"12\" rx=\"3\" fill=\"#0284C7\"/><rect x=\"128\" y=\"50\" width=\"76\" height=\"12\" rx=\"3\" fill=\"#0F766E\"/></svg>"}, {"id": "game5", "peek": "Proef", "num": "Zelfstandige Praktijkproef", "title": "Van tekeningfout tot werkende route", "role": "P1 (25350) & P2 (25835)", "wp": "P1-K1-W1, B1-K1-W3–W5, P2-K1-W1/W4", "time": "12–20 min", "desc": "Zelfstandige eindopdracht met nieuwe gegevens en zonder stappenplan. Ontdek de doorwerkende fout uit Rev. 0 met de testpen, los op via Rev. 1, verdeel/coach met Noor, hertest en haal ≥80% voor het certificaat.", "exam": true, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><rect x=\"16\" y=\"14\" width=\"44\" height=\"20\" rx=\"4\" fill=\"#0284C7\"/><rect x=\"68\" y=\"14\" width=\"44\" height=\"20\" rx=\"4\" fill=\"#0F766E\"/><rect x=\"122\" y=\"14\" width=\"40\" height=\"20\" rx=\"4\" fill=\"#0F172A\" stroke=\"#94A3B8\" stroke-dasharray=\"3 2\"/><rect x=\"176\" y=\"10\" width=\"68\" height=\"52\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#E4002B\" stroke-width=\"2\"/><text x=\"210\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#36404D\">≥ 80%</text><text x=\"210\" y=\"48\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"#15803D\">CERTIFICAAT</text><rect x=\"24\" y=\"44\" width=\"128\" height=\"16\" rx=\"4\" fill=\"#BBF7D0\"/><text x=\"88\" y=\"55\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"8\" font-weight=\"700\" fill=\"#064E3B\">REV 0 → REV 1 → OK</text></svg>"}];
+  const CARDS = [{"id": "game1", "peek": "01", "num": "Oefening 1", "title": "Tekening lezen & Route uitzetten", "role": "P1 Monteur (25350 · niv. 2)", "wp": "P1-K1-W1 (p. 17)", "time": "5–8 min", "desc": "Lees de routekaart, meet tussenvakken met de rolmaat, leg Blauw en Oranje rond de Sperzone met een bereikbare hoofdafsluiter en tel je modules.", "exam": false, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><path d=\"M22 20 H168 V36 H238\" fill=\"none\" stroke=\"#0284C7\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"102\" y=\"28\" width=\"44\" height=\"18\" rx=\"3\" fill=\"#FEF3C7\" stroke=\"#F59E0B\"/><text x=\"124\" y=\"40\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"#78350F\">SPER</text><path d=\"M22 56 H238\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"76\" cy=\"20\" r=\"7\" fill=\"#14B8A6\" stroke=\"#FFF\" stroke-width=\"1.2\"/></svg>"}, {"id": "game2", "peek": "02", "num": "Oefening 2", "title": "Modulair Montagebord Koppelen", "role": "P1/P2 (25350 / 25835)", "wp": "B1-K1-W3/W4 (p. 12–13)", "time": "6–10 min", "desc": "Combineer de stuklijst met het montagebord, klik of sleep de juiste koppelingstypes (Klik/Klem/Mof), draai de richtingsklep, borg de U-beugels en test.", "exam": false, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><line x1=\"16\" y1=\"24\" x2=\"230\" y2=\"24\" stroke=\"#64748B\" stroke-width=\"6\"/><rect x=\"26\" y=\"12\" width=\"52\" height=\"24\" rx=\"5\" fill=\"#0284C7\"/><rect x=\"86\" y=\"14\" width=\"12\" height=\"20\" rx=\"3\" fill=\"#15803D\"/><rect x=\"106\" y=\"12\" width=\"52\" height=\"24\" rx=\"5\" fill=\"#0F766E\"/><rect x=\"174\" y=\"12\" width=\"56\" height=\"24\" rx=\"5\" fill=\"#0F172A\" stroke=\"#FDE047\" stroke-width=\"1.5\"/><text x=\"202\" y=\"28\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#FDE047\">→</text><rect x=\"64\" y=\"44\" width=\"110\" height=\"18\" rx=\"5\" fill=\"#D97706\"/></svg>"}, {"id": "game3", "peek": "03", "num": "Oefening 3", "title": "Testkaart vergelijken & verbinding herstellen", "role": "P1/P2 (25350 / 25835)", "wp": "B1-K1-W5 (p. 13)", "time": "6–10 min", "desc": "Bedien de digitale testpen met LCD-display op M1–M6, vergelijk met de testkaart, herstel de ontbrekende verbinding veilig (UIT) en hertest het bord.", "exam": false, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><line x1=\"20\" y1=\"24\" x2=\"104\" y2=\"24\" stroke=\"#0284C7\" stroke-width=\"6\"/><line x1=\"154\" y1=\"24\" x2=\"240\" y2=\"24\" stroke=\"#64748B\" stroke-width=\"6\"/><rect x=\"108\" y=\"12\" width=\"42\" height=\"24\" rx=\"4\" fill=\"#0F172A\" stroke=\"#F87171\" stroke-dasharray=\"3 2\"/><text x=\"129\" y=\"27\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"#FCA5A5\">G1</text><circle cx=\"60\" cy=\"24\" r=\"9\" fill=\"#DCFCE7\" stroke=\"#16A34A\"/><circle cx=\"196\" cy=\"24\" r=\"9\" fill=\"#FEE2E2\" stroke=\"#DC2626\"/><rect x=\"24\" y=\"46\" width=\"94\" height=\"18\" rx=\"4\" fill=\"#BBF7D0\"/><text x=\"71\" y=\"58\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"8.5\" font-weight=\"700\" fill=\"#064E3B\">LCD: ONDERBR.</text></svg>"}, {"id": "game4", "peek": "04", "num": "Oefening 4", "title": "Revisie toetsen, werk verdelen & coachen", "role": "P2 Eerste monteur woning (25835 · niv. 3)", "wp": "P2-K1-W1/W4 (p. 20–22)", "time": "6–10 min", "desc": "Laat monteur Sam de gekozen route live op de montagetekening uitvoeren, los het revisieconflict veilig op, herverdeel het werk op rol & tijdblok en coach Sam.", "exam": false, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#131E31\"/><path d=\"M18 36 H74 V14 H168 V36 H242\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"92\" y=\"26\" width=\"58\" height=\"20\" rx=\"3\" fill=\"#FEF3C7\" stroke=\"#F59E0B\" stroke-width=\"1.3\"/><text x=\"121\" y=\"39\" text-anchor=\"middle\" font-size=\"7.5\" font-weight=\"700\" fill=\"#78350F\">SPER Z1</text><circle cx=\"192\" cy=\"22\" r=\"8\" fill=\"#F4C7A1\"/><path d=\"M184 20 C184 12 200 12 200 20 Z\" fill=\"#FACC15\" stroke=\"#A16207\"/><rect x=\"20\" y=\"54\" width=\"84\" height=\"11\" rx=\"3\" fill=\"#0284C7\"/><rect x=\"112\" y=\"54\" width=\"76\" height=\"11\" rx=\"3\" fill=\"#0F766E\"/><rect x=\"196\" y=\"54\" width=\"46\" height=\"11\" rx=\"3\" fill=\"#FEF3C7\" stroke=\"#F59E0B\"/></svg>"}, {"id": "game5", "peek": "Proef", "num": "Zelfstandige Praktijkproef", "title": "Van tekeningfout tot werkende route", "role": "P1 (25350) & P2 (25835)", "wp": "P1-K1-W1, B1-K1-W3–W5, P2-K1-W1/W4", "time": "12–20 min", "desc": "Zelfstandige eindopdracht met nieuwe gegevens en zonder stappenplan. Ontdek de doorwerkende fout uit Rev. 0 met de testpen, los op via Rev. 1, verdeel/coach met Noor, hertest en haal ≥80% voor het certificaat.", "exam": true, "thumb": "<svg viewBox=\"0 0 260 72\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"260\" height=\"72\" fill=\"#1E293B\"/><rect x=\"16\" y=\"14\" width=\"44\" height=\"20\" rx=\"4\" fill=\"#0284C7\"/><rect x=\"68\" y=\"14\" width=\"44\" height=\"20\" rx=\"4\" fill=\"#0F766E\"/><rect x=\"122\" y=\"14\" width=\"40\" height=\"20\" rx=\"4\" fill=\"#0F172A\" stroke=\"#94A3B8\" stroke-dasharray=\"3 2\"/><rect x=\"176\" y=\"10\" width=\"68\" height=\"52\" rx=\"5\" fill=\"#FFFFFF\" stroke=\"#E4002B\" stroke-width=\"2\"/><text x=\"210\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#36404D\">≥ 80%</text><text x=\"210\" y=\"48\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"#15803D\">CERTIFICAAT</text><rect x=\"24\" y=\"44\" width=\"128\" height=\"16\" rx=\"4\" fill=\"#BBF7D0\"/><text x=\"88\" y=\"55\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"8\" font-weight=\"700\" fill=\"#064E3B\">REV 0 → REV 1 → OK</text></svg>"}];
   U.detectEmbed();
 
   const menuView = document.getElementById('menu-view');
