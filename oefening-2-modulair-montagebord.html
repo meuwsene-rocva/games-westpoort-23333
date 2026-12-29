@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oefening 2 · Modulair Montagebord Koppelen — MBO College Westpoort (KD 23333)</title>
+  <meta name="description" content="Combineer de stuklijst met het montagebord, klik of sleep de juiste koppelingstypes (Klik/Klem/Mof), draai de richtingsklep, borg de U-beugels en test.">
+  
+  <style>
+/* MBO College Westpoort — KD 23333 Oefenwerkplaats Huisstijl (v0.2) */
+:root {
+  --text: #36404D;
+  --text-muted: #5A6573;
+  --bg: #F4F5F7;
+  --surface: #FFFFFF;
+  --border: #D9DFE7;
+  --border-strong: #B8C2CF;
+  --primary: #E4002B;
+  --primary-hover: #C10D1A;
+  --logo-red: #ED1A3B;
+
+  /* Donkere werkplaats-montageplaat (geïnspireerd op ontwerp/oefenwerkplaats-23333) */
+  --board-bg: #1E293B;
+  --board-surface: #273449;
+  --board-edge: #0F172A;
+
+  /* Vaktechnische modulekleuren (strikt gescheiden van ROC-merkkleur) */
+  --mod-blue: #0284C7;
+  --mod-blue-hi: #38BDF8;
+  --mod-blue-bg: #E0F2FE;
+  --mod-orange: #D97706;
+  --mod-orange-hi: #FBBF24;
+  --mod-orange-bg: #FEF3C7;
+  --mod-teal: #0F766E;
+  --mod-teal-hi: #2DD4BF;
+  --mod-teal-bg: #CCFBF1;
+  --mod-purple: #6D28D9;
+  --mod-purple-hi: #A78BFA;
+  --mod-purple-bg: #EDE9FE;
+
+  /* Semantische feedback */
+  --ok: #15803D;
+  --ok-bg: #DCFCE7;
+  --warn: #B45309;
+  --warn-bg: #FEF3C7;
+  --danger: #B91C1C;
+  --danger-bg: #FEE2E2;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 2px 8px rgba(54, 64, 77, 0.08);
+  --shadow-lg: 0 10px 26px rgba(15, 23, 42, 0.14);
+  --font: 'Figtree', Helvetica, Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #0284C7;
+  outline-offset: 2px;
+}
+
+/* Header & Logo (ongewijzigd op wit met vrije ruimte, normale flow zonder overlap) */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 18px;
+}
+
+.header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.logo-box {
+  background: #FFFFFF;
+  padding: 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.college-logo {
+  display: block;
+  height: 42px;
+  width: auto;
+  aspect-ratio: 176 / 79;
+  object-fit: contain;
+}
+
+.header-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.header-kicker {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.header-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.24;
+  color: var(--text);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Embed / iframe mode */
+body.is-embedded .site-footer,
+body.is-embedded .hide-in-embed {
+  display: none !important;
+}
+
+body.is-embedded .site-header { padding: 7px 12px; }
+body.is-embedded .college-logo { height: 34px; }
+body.is-embedded .main-shell { padding: 10px 12px 18px; }
+
+/* Main Layout */
+.main-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px 18px 30px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease, box-shadow 0.14s ease;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.btn:hover:not(:disabled) {
+  background: #ECEFF4;
+  border-color: #8D99A8;
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 5px 11px;
+  font-size: 0.85rem;
+}
+
+/* Tool-in-hand palette buttons */
+.tool-rack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 8px 10px;
+  background: #1E293B;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.tool-rack-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #CBD5E1;
+  margin-right: 4px;
+}
+
+.btn-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 2px solid #475569;
+  background: #FFFFFF;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.btn-tool:hover { background: #F1F5F9; border-color: #94A3B8; }
+.btn-tool.active {
+  border-color: var(--primary);
+  background: #FFF5F6;
+  box-shadow: 0 0 0 2px rgba(228, 0, 43, 0.25);
+}
+
+.tool-ico {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* Cards & Surfaces */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 13px 15px;
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Menu Hero Banner (eigen lichte inline SVG werkplaats, <12KB) */
+.hero-banner {
+  background: linear-gradient(110deg, #0F172A 0%, #1E293B 58%, #283548 100%);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: 18px;
+  align-items: center;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .hero-banner { grid-template-columns: 1fr; }
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #FDE68A;
+  margin-bottom: 6px;
+}
+
+.hero-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  background: var(--logo-red);
+  border-radius: 2px;
+}
+
+.hero-banner h2 {
+  margin: 0 0 6px;
+  font-size: 1.55rem;
+  line-height: 1.18;
+  color: #FFFFFF;
+}
+
+.hero-banner p {
+  margin: 0 0 12px;
+  color: #CBD5E1;
+  font-size: 0.94rem;
+}
+
+.hero-peeks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.peek-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.peek-btn:hover {
+  background: rgba(228, 0, 43, 0.85);
+  border-color: #FFFFFF;
+}
+
+.peek-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.peek-btn.is-exam .peek-num {
+  background: #F59E0B;
+  color: #0F172A;
+}
+
+.scope-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+
+/* Menu Grid */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+  gap: 15px;
+}
+
+.menu-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid #1E293B;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.menu-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.menu-card-exam {
+  border-top-color: var(--primary);
+}
+
+.menu-thumb {
+  width: 100%;
+  height: 76px;
+  border-radius: 6px;
+  background: #1E293B;
+  overflow: hidden;
+  border: 1px solid #334155;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.tag-done {
+  background: var(--ok-bg);
+  border-color: #86EFAC;
+  color: var(--ok);
+}
+
+.menu-card h3 { margin: 0; font-size: 1.04rem; }
+.menu-card p { margin: 0; font-size: 0.89rem; color: var(--text-muted); flex: 1; }
+
+/* Compact Task Header (fits above the fold on 1366x768) */
+.task-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.task-heading {
+  margin: 0 0 2px;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.task-brief {
+  margin: 0;
+  font-size: 0.91rem;
+  color: var(--text);
+}
+
+.stat-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Safety & Live Feedback Banners (positioned directly above the board!) */
+.safety-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid #F59E0B;
+  background: #FFFBEB;
+  color: #78350F;
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.safety-strip.is-safe {
+  border-color: #16A34A;
+  background: #F0FDF4;
+  color: #14532D;
+}
+
+.safety-strip.is-blocked {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: #7F1D1D;
+  animation: pulseBorder 0.45s ease 2;
+}
+
+@keyframes pulseBorder {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.008); }
+}
+
+.feedback-box {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: #F8FAFC;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.feedback-box.ok { background: var(--ok-bg); border-color: #4ADE80; color: #14532D; }
+.feedback-box.warn { background: var(--warn-bg); border-color: #FBBF24; color: #78350F; }
+.feedback-box.danger { background: var(--danger-bg); border-color: #F87171; color: #7F1D1D; }
+
+.fb-icon {
+  font-size: 1.1rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+/* Contextual Help, Glossary & Optional Proefpoging Panel */
+.help-panel {
+  background: #F8FAFC;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  font-size: 0.88rem;
+}
+
+.help-panel ul, .help-panel ol {
+  margin: 5px 0 0;
+  padding-left: 19px;
+}
+
+.help-panel li { margin-bottom: 3px; }
+
+.glossary-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.glossary-item {
+  padding: 6px 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 0.84rem;
+}
+
+/* Live Checklist (Sidebar) */
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.checklist li.is-done {
+  background: var(--ok-bg);
+  border-color: #86EFAC;
+  color: #14532D;
+}
+
+.chk-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.checklist li.is-done .chk-mark {
+  background: #15803D;
+  border-color: #15803D;
+  color: #FFFFFF;
+}
+
+/* Workspace 2-column grid (~66% workshop / ~34% sidebar) */
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .work-grid { grid-template-columns: 1fr; }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+/* Board SVG Container (Tactile dark aluminum workshop bench) */
+.board-wrap {
+  background: #0F172A;
+  border: 2px solid #334155;
+  border-radius: var(--radius);
+  padding: 8px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.board-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.swatch {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.svg-cell, .svg-slot { cursor: pointer; }
+.svg-cell:hover { filter: brightness(1.08); }
+.svg-slot:hover { filter: brightness(1.06); }
+
+@keyframes flowDash { to { stroke-dashoffset: -24; } }
+.flow-anim { stroke-dasharray: 8 4; animation: flowDash 0.75s linear infinite; }
+
+@keyframes dripPulse {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.35; transform: translateY(6px); }
+}
+.leak-anim { animation: dripPulse 0.65s ease-in-out infinite; }
+
+@keyframes blinkLed {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.led-pulse { animation: blinkLed 1.1s ease-in-out infinite; }
+
+/* Clipboard / Data Tables */
+.clipboard-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 5px solid #475569;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 13px 15px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.data-table th, .data-table td {
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.data-table th { background: var(--bg); font-weight: 700; }
+.data-table tr.row-highlight { background: #FFFBEB; }
+.data-table tr.row-ok { background: #F0FDF4; }
+
+/* Form controls */
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.input-num, .input-text, .input-select {
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.input-num { width: 80px; text-align: center; }
+.input-text { min-width: 220px; flex: 1; }
+
+/* Choice Cards (genuine professional decisions) */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 0.89rem;
+  line-height: 1.36;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.choice-btn:hover:not(:disabled) { background: #F1F5F9; border-color: var(--text); }
+.choice-btn.selected {
+  border-color: var(--primary);
+  background: #FFF5F6;
+  font-weight: 600;
+}
+
+/* Visual Timeline Planboard (08:00-13:00) */
+.plan-row {
+  display: grid;
+  grid-template-columns: 1.35fr 0.45fr 1fr;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 640px) {
+  .plan-row { grid-template-columns: 1fr; }
+}
+
+.tl-box {
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 9px;
+}
+
+.tl-bar-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 68px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tl-val {
+  text-align: right;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.tl-val.is-over { color: var(--danger); }
+
+.tl-track {
+  height: 20px;
+  background: #E2E8F0;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tl-fill {
+  height: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  color: #FFFFFF;
+  font-size: 0.73rem;
+  font-weight: 700;
+  transition: width 0.25s ease;
+}
+
+.tl-fill-p1 { background: #0284C7; }
+.tl-fill-p2 { background: #0F766E; }
+.tl-fill-over { background: #B91C1C; }
+
+/* Coaching Portrait Bubble */
+.coach-scene {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.coach-avatar {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #E2E8F0;
+  border: 2px solid #94A3B8;
+  overflow: hidden;
+}
+
+/* Phase Stepper (Praktijkproef) */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+  .stepper { grid-template-columns: repeat(2, 1fr); }
+}
+
+.step-pill {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.step-pill.current { border-color: var(--primary); color: var(--text); background: #FFF5F6; }
+.step-pill.done { border-color: #4ADE80; background: var(--ok-bg); color: #14532D; }
+
+/* Optional Score-Neutral Proefpoging Drawer */
+.proef-box {
+  background: #0F172A;
+  color: #E2E8F0;
+  border: 1.5px solid #475569;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.proef-box h4 {
+  margin: 0 0 4px;
+  color: #FDE68A;
+  font-size: 0.92rem;
+}
+
+/* Certificate */
+.cert-box {
+  background: #FFFFFF;
+  border: 2px solid var(--text);
+  border-radius: var(--radius);
+  padding: 26px 28px;
+  max-width: 780px;
+  margin: 12px auto 0;
+  box-shadow: var(--shadow-lg);
+}
+
+.cert-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 3px solid var(--logo-red);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.cert-logo {
+  height: 54px;
+  width: auto;
+  aspect-ratio: 176 / 79;
+  display: block;
+}
+
+.cert-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 11px;
+  margin: 16px 0;
+  background: var(--bg);
+  padding: 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 600px) { .cert-meta-grid { grid-template-columns: 1fr; } }
+
+.cert-field-label {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.cert-field-val { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+.cert-name-print { display: none; }
+
+/* Footer */
+.site-footer {
+  max-width: 1240px;
+  margin: 16px auto 0;
+  padding: 12px 18px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Print Stylesheet (clean A4 certificate output with Westpoort logo intact) */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body { background: #FFFFFF !important; }
+  .site-header, .site-footer, .no-print, .task-bar, .stepper, .work-grid, #menu-view, .proef-box {
+    display: none !important;
+  }
+  #cert-section { display: block !important; }
+  .cert-box {
+    box-shadow: none !important;
+    border: 2px solid #36404D !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    page-break-inside: avoid;
+  }
+  .cert-name-input-wrap { display: none !important; }
+  .cert-name-print {
+    display: block !important;
+    font-size: 1.32rem;
+    font-weight: 700;
+    border-bottom: 1.5px solid #36404D;
+    padding-bottom: 4px;
+    margin: 8px 0 14px;
+  }
+}
+
+  </style>
+<style>:focus-visible{outline:3px solid #005297;outline-offset:3px;box-shadow:0 0 0 3px #fff} #sl-docent[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}</style></head>
+<body><style>@media print{#sl-docent{display:none!important}}</style><div id="sl-docent" hidden style="box-sizing:border-box;width:100%;flex:0 0 auto;background:#f6f8fa;color:#142942;line-height:1.5;text-align:center;padding:6px 12px;border-bottom:1px solid #dee4ee;font:600 14px/1.5 system-ui,sans-serif"><a href="./" style="color:#134677;text-decoration:underline;font:inherit">Alle oefeningen</a><a href="embedcodes.html" style="color:#134677;text-decoration:underline;font:inherit;margin-inline:12px">Canvas-embedcodes en links</a></div><script>if(window.top===window.self&&new URLSearchParams(location.search).get('embed')!=='true')document.getElementById('sl-docent').hidden=false;</script>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="logo-box">
+          <img src="data:image/png;base64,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" alt="MBO College Westpoort – ROC van Amsterdam" class="college-logo">
+        </div>
+        <div class="header-titles">
+          <span class="header-kicker">KD 23333 · Werktuigkundige installaties (montage) · 25350 &amp; 25835</span>
+          <h1 class="header-title">Oefening 2 · Modulair Montagebord Koppelen</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm" id="sound-toggle" aria-pressed="true">🔊 Geluid: aan</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell" id="game-root"></main>
+  <footer class="site-footer">
+  <span>MBO College Westpoort · ROC van Amsterdam · KD 23333 Werktuigkundige installaties (montage), versie Gewijzigd 2022 · Alleen fictieve gegevens.</span>
+  <span>Afgebakende scope: P1 (25350, niv. 2) &amp; P2 (25835, niv. 3) · P1-K1-W1, B1-K1-W3/W4/W5, P2-K1-W1/W4. Dekt geen andere werkprocessen af.</span>
+</footer>
+
+  <script>
+window.KD23333_LOGO = "data:image/png;base64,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";
+/* Shared runtime utilities & lightweight SVG illustrations for KD 23333 Westpoort (v0.2) */
+window.KD23333 = (function () {
+  'use strict';
+
+  const STORAGE_KEY = 'kd23333_westpoort_v2';
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function detectEmbed() {
+    const params = new URLSearchParams(window.location.search);
+    const byQuery = params.get('embed') === 'true';
+    let byFrame = false;
+    try { byFrame = window.self !== window.top; } catch (e) { byFrame = true; }
+    if (byQuery || byFrame) document.body.classList.add('is-embedded');
+    return byQuery || byFrame;
+  }
+
+  function playTone(kind) {
+    if (!soundEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (kind === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(540, now);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.start(now); osc.stop(now + 0.055);
+      } else if (kind === 'ok') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.07);
+        osc.frequency.setValueAtTime(784, now + 0.14);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now); osc.stop(now + 0.28);
+      } else if (kind === 'warn') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(245, now);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.16);
+      } else if (kind === 'danger') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.setValueAtTime(148, now + 0.1);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now); osc.stop(now + 0.26);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSound(btn) {
+    soundEnabled = !soundEnabled;
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(soundEnabled));
+      btn.textContent = soundEnabled ? '🔊 Geluid: aan' : '🔇 Geluid: uit';
+    }
+    if (soundEnabled) playTone('click');
+    return soundEnabled;
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function nextVariantIndex(current, total) {
+    return total <= 1 ? 0 : (current + 1) % total;
+  }
+
+  function loadProgress() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+  }
+
+  function saveProgress(gameId, data) {
+    try {
+      const p = loadProgress();
+      p[gameId] = Object.assign({ done: true, updatedAt: new Date().toISOString() }, data || {});
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+    } catch (e) {}
+  }
+
+  function esc(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderFeedback(el, type, msg) {
+    if (!el) return;
+    const icons = { ok: '✓', warn: '⚠', danger: '🛡', info: 'ℹ' };
+    el.className = 'feedback-box ' + (type === 'info' ? '' : type);
+    el.innerHTML = '<span class="fb-icon" aria-hidden="true">' + (icons[type] || 'ℹ') + '</span><div>' + msg + '</div>';
+  }
+
+  /* Reusable inline SVG workshop defs (metallic plate, perforated dots, screw head, drop shadow, pipe sheen) */
+  function boardDefs(prefix) {
+    return `<defs>
+      <linearGradient id="${prefix}-plate" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#273449"/>
+        <stop offset="100%" stop-color="#1A2434"/>
+      </linearGradient>
+      <pattern id="${prefix}-peg" width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle cx="9" cy="9" r="1.2" fill="#3B4D67" opacity="0.55"/>
+      </pattern>
+      <pattern id="${prefix}-sper" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="12" height="12" fill="#FEF3C7"/>
+        <rect width="6" height="12" fill="#D97706" fill-opacity="0.55"/>
+      </pattern>
+      <pattern id="${prefix}-kast" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" fill="#334155"/>
+        <path d="M0 8 L8 0" stroke="#64748B" stroke-width="1.2"/>
+      </pattern>
+      <filter id="${prefix}-sh" x="-10%" y="-10%" width="125%" height="130%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#020617" flood-opacity="0.4"/>
+      </filter>
+    </defs>`;
+  }
+
+  function screw(x, y) {
+    return `<g aria-hidden="true"><circle cx="${x}" cy="${y}" r="5.5" fill="#94A3B8" stroke="#475569" stroke-width="1.2"/><line x1="${x-3.2}" y1="${y-3.2}" x2="${x+3.2}" y2="${y+3.2}" stroke="#334155" stroke-width="1.3"/></g>`;
+  }
+
+  /* Physical rocker switch on the SVG mounting board */
+  function boardSwitchSvg(id, x, y, isSafe, labelSafe, labelLive) {
+    const ledColor = isSafe ? '#22C55E' : '#EF4444';
+    const knobX = isSafe ? x + 50 : x + 16;
+    const aria = isSafe ? labelSafe : labelLive;
+    return `<g class="svg-slot" id="${id}" tabindex="0" role="button" aria-pressed="${isSafe}" aria-label="Hoofdschakelaar op montagebord: ${esc(aria)}, klik om om te zetten">
+      <rect x="${x}" y="${y}" width="112" height="30" rx="7" fill="#0F172A" stroke="${isSafe ? '#22C55E' : '#F59E0B'}" stroke-width="1.8"/>
+      <circle cx="${x+10}" cy="${y+15}" r="4.5" fill="${ledColor}" class="${isSafe ? '' : 'led-pulse'}"/>
+      <rect x="${x+20}" y="${y+6}" width="50" height="18" rx="9" fill="${isSafe ? '#15803D' : '#B91C1C'}"/>
+      <circle cx="${knobX}" cy="${y+15}" r="7" fill="#FFFFFF"/>
+      <text x="${x+90}" y="${y+19}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">${isSafe ? 'VEILIG' : 'ACTIEF'}</text>
+    </g>`;
+  }
+
+  /* Reusable tool icons (22x22) */
+  function toolIcon(kind) {
+    if (kind === 'blue') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="3" fill="#0284C7" stroke="#0369A1" stroke-width="1.5"/><line x1="5" y1="11" x2="19" y2="11" stroke="#BAE6FD" stroke-width="2" stroke-linecap="round"/></svg>';
+    if (kind === 'orange') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="3" fill="#D97706" stroke="#B45309" stroke-width="1.5"/><line x1="5" y1="11" x2="19" y2="11" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/></svg>';
+    if (kind === 'teal') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3" fill="#0F766E" stroke="#115E59" stroke-width="1.5"/><rect x="7" y="4" width="10" height="16" rx="2" fill="#2DD4BF" opacity="0.45"/></svg>';
+    if (kind === 'purple') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#6D28D9" stroke="#4C1D95" stroke-width="1.5"/><rect x="14" y="4" width="6" height="16" rx="2" fill="#A78BFA"/></svg>';
+    if (kind === 'valve') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3,8 12,14 3,20" fill="#0F766E"/><polygon points="21,8 12,14 21,20" fill="#0F766E"/><line x1="12" y1="14" x2="12" y2="5" stroke="#36404D" stroke-width="2.2"/><line x1="6" y1="5" x2="18" y2="5" stroke="#E4002B" stroke-width="2.8" stroke-linecap="round"/></svg>';
+    if (kind === 'ruler') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2" fill="#FDE047" stroke="#A16207" stroke-width="1.5"/><path d="M6 7v4 M10 7v6 M14 7v4 M18 7v6" stroke="#713F12" stroke-width="1.5"/></svg>';
+    if (kind === 'clip') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18V10a6 6 0 0 1 12 0v8" fill="none" stroke="#15803D" stroke-width="3" stroke-linecap="round"/><rect x="4" y="16" width="16" height="4" rx="1.5" fill="#36404D"/></svg>';
+    if (kind === 'erase') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17L14 6l6 5-9 11H5z" fill="#E2E8F0" stroke="#475569" stroke-width="1.6"/><line x1="4" y1="21" x2="20" y2="21" stroke="#B91C1C" stroke-width="2"/></svg>';
+    if (kind === 'probe') return '<svg class="tool-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="11" height="6" rx="2" fill="#E4002B"/><polygon points="15,12 22,14 15,16" fill="#94A3B8"/><path d="M4 14C1 14 2 21 8 21" fill="none" stroke="#36404D" stroke-width="2"/></svg>';
+    return '';
+  }
+
+  /* Expressive colleague portrait SVG for coaching scenes (Sam / Noor) */
+  function colleagueAvatar(name, mood) {
+    const shirt = name === 'Noor' ? '#0F766E' : '#0284C7';
+    const hair = name === 'Noor' ? '#3B2F2F' : '#4A3728';
+    const mouth = mood === 'ok'
+      ? '<path d="M23 36 Q29 41 35 36" fill="none" stroke="#36404D" stroke-width="2" stroke-linecap="round"/>'
+      : mood === 'warn'
+        ? '<path d="M23 39 Q29 35 35 39" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round"/>'
+        : '<line x1="24" y1="37" x2="34" y2="37" stroke="#36404D" stroke-width="2" stroke-linecap="round"/>';
+    return `<svg viewBox="0 0 58 58" width="58" height="58" aria-label="Portret collega ${esc(name)}">
+      <rect width="58" height="58" fill="#E2E8F0"/>
+      <path d="M10 58 C12 44 46 44 48 58" fill="${shirt}"/>
+      <rect x="24" y="40" width="10" height="8" rx="3" fill="#F1C29B"/>
+      <circle cx="29" cy="28" r="13" fill="#F4C7A1"/>
+      <path d="M16 26 C16 14 42 14 42 26 C38 20 20 20 16 26 Z" fill="${hair}"/>
+      <circle cx="24" cy="28" r="1.8" fill="#1E293B"/>
+      <circle cx="34" cy="28" r="1.8" fill="#1E293B"/>
+      ${mouth}
+      <rect x="13" y="43" width="32" height="9" rx="4" fill="#0F172A" opacity="0.88"/>
+      <text x="29" y="49.5" text-anchor="middle" font-size="6.8" font-weight="700" fill="#FFFFFF">${esc(name)} · P1</text>
+    </svg>`;
+  }
+
+  return {
+    detectEmbed, playTone, toggleSound, shuffle, nextVariantIndex,
+    loadProgress, saveProgress, esc, renderFeedback,
+    boardDefs, screw, boardSwitchSvg, toolIcon, colleagueAvatar
+  };
+})();
+
+/* Oefening 2 (v0.3): Modulair Montagebord Koppelen (B1-K1-W3/W4, p. 12-13) */
+window.KD23333_GAMES = window.KD23333_GAMES || {};
+window.KD23333_GAMES.game2 = function (root, opts) {
+  'use strict';
+  const U = window.KD23333;
+
+  /* Pipe modules separated from coupling choice! Student must combine diameter -> right coupling! */
+  const PIPES = [
+    { id: 'blue-15',   icon: 'blue',   label: 'Blauw Ø15',  color: '#0284C7', hi: '#7DD3FC', code: 'B-15', reqCoupling: 'Klik' },
+    { id: 'orange-15', icon: 'orange', label: 'Oranje Ø15', color: '#D97706', hi: '#FDE68A', code: 'O-15', reqCoupling: 'Klik' },
+    { id: 'teal-22',   icon: 'teal',   label: 'Teal Ø22',   color: '#0F766E', hi: '#5EEAD4', code: 'T-22', reqCoupling: 'Klem' },
+    { id: 'purple-40', icon: 'purple', label: 'Paars Ø40',  color: '#6D28D9', hi: '#C4B5FD', code: 'P-40', reqCoupling: 'Mof' }
+  ];
+
+  const COUPLINGS = [
+    { id: 'Klik', label: 'Klik-ring' },
+    { id: 'Klem', label: 'Klemmoer' },
+    { id: 'Mof',  label: 'Mofkraag' }
+  ];
+
+  /* 4 clip points: C1-C3 required on straight spans; C4 sits on flexible bend (must remain FREE!) */
+  const VARIANTS = [
+    {
+      code: 'Variant A · Flat B-12',
+      boardTag: 'PREFAB-WAND · FLAT B-12',
+      brief: 'Prefab-wand Flat B-12: kies per positie zowel de juiste leidingmodule als het passende koppelingstype, draai de richtingsklep in stroomrichting RECHTS (→) en klem alleen de 3 rechte beugelpunten (laat de flexibele bocht vrij!).',
+      flowDir: 'right',
+      slots: [
+        { id: 'S1', x: 48,  y: 112, reqPipe: 'blue-15',   spec: 'Blauw Ø15' },
+        { id: 'S2', x: 222, y: 112, reqPipe: 'blue-15',   spec: 'Blauw Ø15' },
+        { id: 'S3', x: 396, y: 112, reqPipe: 'teal-22',   spec: 'Teal Ø22' },
+        { id: 'S4', x: 118, y: 266, reqPipe: 'orange-15', spec: 'Oranje Ø15' },
+        { id: 'S5', x: 344, y: 266, reqPipe: 'orange-15', spec: 'Oranje Ø15' }
+      ],
+      clips: [
+        { id: 'C1', x: 192, y: 112, req: true,  label: 'Beugel C1 (recht stuk S1–S2)' },
+        { id: 'C2', x: 366, y: 112, req: true,  label: 'Beugel C2 (recht stuk S2–S3)' },
+        { id: 'C3', x: 288, y: 266, req: true,  label: 'Beugel C3 (recht stuk S4–S5)' },
+        { id: 'C4', x: 520, y: 266, req: false, label: 'Flexibele bocht C4 (vrij laten!)' }
+      ],
+      hintText: 'Koppelingsregel: Ø15 = Klik-ring, Ø22 = Klemmoer, Ø40 = Mofkraag. Plaats C1, C2 en C3 vast, maar laat C4 bij de flexibele bocht los. Richtingsklep op →.'
+    },
+    {
+      code: 'Variant B · Flat B-18',
+      boardTag: 'PREFAB-WAND · FLAT B-18',
+      brief: 'Prefab-wand Flat B-18 met afvoer-aftakking: combineer elke module met het juiste koppelingstype (let op de Ø40-afvoer op S4–S5!), zet de richtingsklep op RECHTS (→) en borg alleen C1–C3.',
+      flowDir: 'right',
+      slots: [
+        { id: 'S1', x: 48,  y: 112, reqPipe: 'blue-15',   spec: 'Blauw Ø15' },
+        { id: 'S2', x: 222, y: 112, reqPipe: 'teal-22',   spec: 'Teal Ø22' },
+        { id: 'S3', x: 396, y: 112, reqPipe: 'teal-22',   spec: 'Teal Ø22' },
+        { id: 'S4', x: 118, y: 266, reqPipe: 'purple-40', spec: 'Paars Ø40' },
+        { id: 'S5', x: 344, y: 266, reqPipe: 'purple-40', spec: 'Paars Ø40' }
+      ],
+      clips: [
+        { id: 'C1', x: 192, y: 112, req: true,  label: 'Beugel C1 (recht stuk S1–S2)' },
+        { id: 'C2', x: 366, y: 112, req: true,  label: 'Beugel C2 (recht stuk S2–S3)' },
+        { id: 'C3', x: 288, y: 266, req: true,  label: 'Beugel C3 (recht stuk S4–S5)' },
+        { id: 'C4', x: 520, y: 266, req: false, label: 'Flexibele bocht C4 (vrij laten!)' }
+      ],
+      hintText: 'S1 krijgt Klik-ring, S2–S3 krijgen Klemmoer en S4–S5 krijgen Mofkraag. Laat C4 op de flexibele bocht los en zet de richtingsklep naar rechts (→).'
+    },
+    {
+      code: 'Variant C · Flat B-24',
+      boardTag: 'PREFAB-WAND · FLAT B-24',
+      brief: 'Gespiegelde aanvoer Flat B-24: stroomrichting LINKS (←). Combineer per positie de juiste module én koppeling, zet de richtingsklep op LINKS (←) en klem alleen de 3 rechte beugelpunten C1–C3 vast.',
+      flowDir: 'left',
+      slots: [
+        { id: 'S1', x: 48,  y: 112, reqPipe: 'orange-15', spec: 'Oranje Ø15' },
+        { id: 'S2', x: 222, y: 112, reqPipe: 'orange-15', spec: 'Oranje Ø15' },
+        { id: 'S3', x: 396, y: 112, reqPipe: 'blue-15',   spec: 'Blauw Ø15' },
+        { id: 'S4', x: 118, y: 266, reqPipe: 'teal-22',   spec: 'Teal Ø22' },
+        { id: 'S5', x: 344, y: 266, reqPipe: 'purple-40', spec: 'Paars Ø40' }
+      ],
+      clips: [
+        { id: 'C1', x: 192, y: 112, req: true,  label: 'Beugel C1 (recht stuk S1–S2)' },
+        { id: 'C2', x: 366, y: 112, req: true,  label: 'Beugel C2 (recht stuk S2–S3)' },
+        { id: 'C3', x: 288, y: 266, req: true,  label: 'Beugel C3 (recht stuk S4–S5)' },
+        { id: 'C4', x: 520, y: 266, req: false, label: 'Flexibele bocht C4 (vrij laten!)' }
+      ],
+      hintText: 'S1–S3 zijn Ø15 (Klik-ring), S4 is Ø22 (Klemmoer), S5 is Ø40 (Mofkraag). Draai de klep naar LINKS (←) en laat flexibele bocht C4 vrij.'
+    }
+  ];
+
+  const GLOSSARY = [
+    ['Koppelingsregel', 'Kies de verbinding op basis van diameter: Ø15 → Klik-ring, Ø22 → Klemmoer, Ø40 → Mofkraag.'],
+    ['Flexibele bocht (C4)', 'Bochtsectie die vrij moet kunnen uitzetten/bewegen; niet vastklemmen met een starre U-beugel.'],
+    ['Richtingsklep', 'Appendage met stroompijl die doorstroming in één richting toelaat.'],
+    ['Spanningsvrij beugelen', 'Alleen op de rechte draagsecties (C1–C3) klemmen zodat koppelingen niet onder spanning staan.']
+  ];
+
+  let vIdx = 0;
+  let state = null;
+
+  function initVariant(idx) {
+    vIdx = idx;
+    const v = VARIANTS[vIdx];
+    state = {
+      mountMode: true,
+      selectedPipe: PIPES[0].id,
+      selectedCoupling: COUPLINGS[0].id,
+      placed: {}, // slotId -> { pipeId, coupling }
+      clips: {},  // clipId -> boolean
+      valveDir: v.flowDir === 'right' ? 'left' : 'right',
+      valveTouched: false,
+      simState: 'idle', // idle | leak | tension | blocked | ok
+      badSlots: [],
+      errors: 0,
+      safetyBlocks: 0,
+      helpOpen: false,
+      hintOpen: false,
+      glossOpen: false,
+      checkedOk: false
+    };
+    render();
+  }
+
+  function pipeById(id) { return PIPES.find(p => p.id === id); }
+
+  function setMountSafe() {
+    state.mountMode = true;
+    state.simState = 'idle';
+    state.badSlots = [];
+    U.playTone('ok');
+    updateSafetyBar();
+    renderBoard();
+    U.renderFeedback(root.querySelector('#g2-fb'), 'ok', 'Terug in stand <strong>MONTAGE (VEILIG)</strong>. Pas module, koppeling, beugel of klep aan.');
+  }
+
+  function placeInSlot(slotId, pipeId) {
+    const fb = root.querySelector('#g2-fb');
+    if (!state.mountMode) {
+      state.safetyBlocks++;
+      U.playTone('danger');
+      root.querySelector('#g2-safety').classList.add('is-blocked');
+      U.renderFeedback(fb, 'danger', '<strong>Veiligheidsblokkade:</strong> testloop staat nog ACTIEF. Zet de hoofdschakelaar eerst op <strong>MONTAGE (VEILIG)</strong>.');
+      updateStats();
+      return;
+    }
+    const pid = pipeId || state.selectedPipe;
+    state.placed[slotId] = { pipeId: pid, coupling: state.selectedCoupling };
+    state.simState = 'idle';
+    state.badSlots = [];
+    state.checkedOk = false;
+    root.querySelector('#g2-safety').classList.remove('is-blocked');
+    U.playTone('click');
+    const p = pipeById(pid);
+    U.renderFeedback(fb, 'info', 'Positie <strong>' + slotId + '</strong>: <strong>' + U.esc(p.label) + '</strong> gemonteerd met <strong>' + U.esc(state.selectedCoupling) + '-koppeling</strong>.');
+    renderBoard();
+    updateChecklist();
+    updateStats();
+  }
+
+  function toggleClip(clipId) {
+    const fb = root.querySelector('#g2-fb');
+    if (!state.mountMode) {
+      state.safetyBlocks++;
+      U.playTone('danger');
+      root.querySelector('#g2-safety').classList.add('is-blocked');
+      U.renderFeedback(fb, 'danger', '<strong>Veiligheidsblokkade:</strong> schakel eerst terug op <strong>MONTAGE (VEILIG)</strong> om beugel ' + clipId + ' te bedienen.');
+      updateStats();
+      return;
+    }
+    state.clips[clipId] = !state.clips[clipId];
+    state.simState = 'idle';
+    state.checkedOk = false;
+    root.querySelector('#g2-safety').classList.remove('is-blocked');
+    U.playTone('click');
+    U.renderFeedback(fb, 'info', 'Beugelpunt <strong>' + clipId + '</strong> is nu ' + (state.clips[clipId] ? '<strong>vastgeklemd</strong>' : '<strong>vrij</strong>') + '.');
+    renderBoard();
+    updateChecklist();
+  }
+
+  function flipValve() {
+    const fb = root.querySelector('#g2-fb');
+    if (!state.mountMode) {
+      state.safetyBlocks++;
+      U.playTone('danger');
+      root.querySelector('#g2-safety').classList.add('is-blocked');
+      U.renderFeedback(fb, 'danger', '<strong>Veiligheidsblokkade:</strong> schakel eerst terug op <strong>MONTAGE (VEILIG)</strong> om de richtingsklep te draaien.');
+      updateStats();
+      return;
+    }
+    state.valveDir = state.valveDir === 'right' ? 'left' : 'right';
+    state.valveTouched = true;
+    state.simState = 'idle';
+    state.checkedOk = false;
+    root.querySelector('#g2-safety').classList.remove('is-blocked');
+    U.playTone('click');
+    U.renderFeedback(fb, 'info', 'Richtingsklep gedraaid naar <strong>' + (state.valveDir === 'right' ? 'RECHTS (→)' : 'LINKS (←)') + '</strong>.');
+    renderBoard();
+    updateChecklist();
+  }
+
+  /* Optional score-neutral dry check: reports completeness ONLY, never spoils answers! */
+  function dryInspect() {
+    const v = VARIANTS[vIdx];
+    const placedCount = v.slots.filter(s => !!state.placed[s.id]).length;
+    const clipCount = v.clips.filter(c => !!state.clips[c.id]).length;
+    U.playTone('click');
+    U.renderFeedback(root.querySelector('#g2-fb'), 'info',
+      '<strong>Proefblik (telt niet mee voor fouten):</strong> ' + placedCount + '/5 posities bezet · ' + clipCount + ' beugelpunten geklemd · Richtingsklep staat op ' + (state.valveDir === 'right' ? '→' : '←') + '. Controleer koppelingstype en flexibele bocht vóór de proefstroming.');
+  }
+
+  function runSimulation() {
+    const v = VARIANTS[vIdx];
+    const fb = root.querySelector('#g2-fb');
+    const missingSlots = v.slots.filter(s => !state.placed[s.id]);
+    const openReqClips = v.clips.filter(c => c.req && !state.clips[c.id]);
+
+    if (missingSlots.length > 0 || openReqClips.length > 0) {
+      state.safetyBlocks++;
+      U.playTone('danger');
+      root.querySelector('#g2-safety').classList.add('is-blocked');
+      const parts = [];
+      if (missingSlots.length) parts.push('open posities (' + missingSlots.map(s => s.id).join(', ') + ')');
+      if (openReqClips.length) parts.push('losse rechte U-beugels (' + openReqClips.map(c => c.id).join(', ') + ')');
+      U.renderFeedback(fb, 'danger', '<strong>Veiligheidsstop — testloop geblokkeerd:</strong> nog ' + parts.join(' en ') + '. Een ongeborgd tracé kan losschieten.');
+      renderBoard();
+      updateStats();
+      return;
+    }
+
+    state.mountMode = false;
+    updateSafetyBar();
+
+    // Check wrong pipe OR wrong coupling on each slot
+    const wrongPipe = [];
+    const wrongCoup = [];
+    v.slots.forEach(s => {
+      const item = state.placed[s.id];
+      const reqObj = pipeById(s.reqPipe);
+      if (item.pipeId !== s.reqPipe) wrongPipe.push(s.id);
+      else if (item.coupling !== reqObj.reqCoupling) wrongCoup.push(s.id);
+    });
+
+    if (wrongPipe.length || wrongCoup.length) {
+      state.errors++;
+      state.simState = 'leak';
+      state.badSlots = wrongPipe.concat(wrongCoup);
+      U.playTone('warn');
+      const msgs = [];
+      if (wrongPipe.length) msgs.push('verkeerde leidingmodule op ' + wrongPipe.join(', '));
+      if (wrongCoup.length) msgs.push('verkeerd koppelingstype op aansluitflens ' + wrongCoup.join(', '));
+      U.renderFeedback(fb, 'warn', '<strong>Zichtbaar gevolg — koppellek (' + msgs.join('; ') + '):</strong> zie de lekkende flens op het bord. Zet terug op <strong>MONTAGE (VEILIG)</strong> en herstel.');
+      renderBoard();
+      updateStats();
+      return;
+    }
+
+    // Check distractor clip C4 (clamped on flexible bend -> klemspanning!)
+    if (state.clips.C4) {
+      state.errors++;
+      state.simState = 'tension';
+      U.playTone('warn');
+      U.renderFeedback(fb, 'warn', '<strong>Zichtbaar gevolg — klemspanning op flexibele bocht C4:</strong> de flexibele bocht mag niet star worden vastgeklemd. Zet terug op <strong>MONTAGE (VEILIG)</strong> en maak C4 los.');
+      renderBoard();
+      updateStats();
+      return;
+    }
+
+    if (state.valveDir !== v.flowDir) {
+      state.errors++;
+      state.simState = 'blocked';
+      U.playTone('warn');
+      U.renderFeedback(fb, 'warn', '<strong>Zichtbaar gevolg — stroming geblokkeerd bij richtingsklep:</strong> klep staat tegen de stroomrichting in. Zet terug op <strong>MONTAGE (VEILIG)</strong>, draai de klep en hertest.');
+      renderBoard();
+      updateStats();
+      return;
+    }
+
+    state.simState = 'ok';
+    state.checkedOk = true;
+    root.querySelector('#g2-safety').classList.remove('is-blocked');
+    U.playTone('ok');
+    U.saveProgress('game2', { variant: v.code, errors: state.errors });
+    U.renderFeedback(fb, 'ok', '<strong>Tracé lekvrij en spanningsvrij geborgd (' + v.code + ')!</strong> Alle modules, koppelingen, beugels (flexibele bocht vrij) en richtingsklep kloppen.');
+    renderBoard();
+    updateChecklist();
+    updateStats();
+    if (opts && opts.onComplete) opts.onComplete('game2');
+  }
+
+  function updateSafetyBar() {
+    const strip = root.querySelector('#g2-safety');
+    const btn = root.querySelector('#g2-mode-btn');
+    if (!strip || !btn) return;
+    strip.classList.remove('is-blocked');
+    strip.classList.toggle('is-safe', state.mountMode);
+    btn.textContent = state.mountMode ? '✓ Stand: MONTAGE (VEILIG)' : '⚡ Stand: TESTLOOP → Terug naar MONTAGE';
+    btn.className = 'btn btn-sm ' + (state.mountMode ? '' : 'btn-primary');
+  }
+
+  /* Anti-spoiler checklist: NEVER turns green on valve direction before simulation passes! */
+  function updateChecklist() {
+    const v = VARIANTS[vIdx];
+    const el = root.querySelector('#g2-chk');
+    if (!el) return;
+    const allPlaced = v.slots.every(s => !!state.placed[s.id]);
+    const anyClips = v.clips.some(c => !!state.clips[c.id]);
+    const items = [
+      [allPlaced, 'Alle 5 posities (S1–S5) voorzien van module + koppeling'],
+      [anyClips, 'Beugelpunten ingesteld op het bord'],
+      [state.valveTouched, 'Richtingsklep gecontroleerd / ingesteld'],
+      [state.checkedOk, 'Proefstroming lekvrij & spanningsvrij geslaagd']
+    ];
+    el.innerHTML = items.map(([done, txt]) => `<li class="${done ? 'is-done' : ''}"><span class="chk-mark" aria-hidden="true">${done ? '✓' : ''}</span><span>${txt}</span></li>`).join('');
+  }
+
+  function updateStats() {
+    const elErr = root.querySelector('#g2-errors');
+    const elProg = root.querySelector('#g2-prog');
+    if (elErr) elErr.textContent = 'Fouten: ' + state.errors + (state.safetyBlocks ? ' (veiligheidsstops: ' + state.safetyBlocks + ')' : '');
+    if (elProg) elProg.textContent = state.checkedOk ? 'Status: ✓ Afgerond' : 'Status: Bezig';
+  }
+
+  function renderCouplingEnd(x, y, type, color) {
+    if (type === 'Klik') {
+      return `<rect x="${x-5}" y="${y-12}" width="10" height="24" rx="2" fill="#E2E8F0" stroke="#475569" stroke-width="1.2"/><line x1="${x}" y1="${y-10}" x2="${x}" y2="${y+10}" stroke="${color}" stroke-width="2"/>`;
+    }
+    if (type === 'Klem') {
+      return `<polygon points="${x-7},${y-15} ${x+7},${y-15} ${x+9},${y} ${x+7},${y+15} ${x-7},${y+15} ${x-9},${y}" fill="#CBD5E1" stroke="#334155" stroke-width="1.3"/>`;
+    }
+    return `<rect x="${x-9}" y="${y-17}" width="18" height="34" rx="4" fill="#A78BFA" stroke="#3B0764" stroke-width="1.3"/>`;
+  }
+
+  function renderBoard() {
+    const v = VARIANTS[vIdx];
+    const svg = root.querySelector('#g2-svg');
+    if (!svg) return;
+    let out = U.boardDefs('g2');
+
+    out += '<rect x="6" y="6" width="648" height="344" rx="12" fill="url(#g2-plate)" stroke="#475569" stroke-width="2"/>';
+    out += '<rect x="14" y="14" width="632" height="328" rx="8" fill="url(#g2-peg)"/>';
+    out += U.screw(22, 22) + U.screw(638, 22) + U.screw(22, 334) + U.screw(638, 334);
+    out += `<rect x="44" y="14" width="196" height="24" rx="5" fill="#0F172A" stroke="#475569"/><text x="142" y="30" text-anchor="middle" font-size="10.5" font-weight="700" fill="#E2E8F0">${U.esc(v.boardTag)}</text>`;
+    out += `<rect x="262" y="14" width="176" height="24" rx="5" fill="#0F172A" stroke="#64748B"/><text x="350" y="30" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FDE68A">STROOMRICHTING: ${v.flowDir === 'right' ? 'RECHTS →' : 'LINKS ←'}</text>`;
+    out += U.boardSwitchSvg('g2-svg-switch', 506, 11, state.mountMode, 'MONTAGE (VEILIG)', 'TESTLOOP ACTIEF');
+
+    out += '<path d="M 28 112 L 584 112 Q 600 112 600 128 L 600 250 Q 600 266 584 266 L 78 266" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round"/>';
+    out += '<path d="M 28 112 L 584 112 Q 600 112 600 128 L 600 250 Q 600 266 584 266 L 78 266" fill="none" stroke="#64748B" stroke-width="8" stroke-linecap="round"/>';
+    // Highlight flexible bend zone around C4 (x=492..548, y=240..292)
+    out += '<rect x="490" y="236" width="60" height="60" rx="7" fill="url(#g2-sper)" opacity="0.35" stroke="#F59E0B" stroke-dasharray="4 3"/>';
+    out += '<text x="520" y="310" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FDE68A">FLEX-BOCHT</text>';
+
+    if (state.simState === 'ok') {
+      out += '<path d="M 32 112 L 584 112 Q 600 112 600 128 L 600 250 Q 600 266 584 266 L 82 266" fill="none" stroke="#38BDF8" stroke-width="4" class="flow-anim"/>';
+    }
+
+    v.slots.forEach(s => {
+      const item = state.placed[s.id];
+      const m = item ? pipeById(item.pipeId) : null;
+      const isBad = state.badSlots.includes(s.id);
+      const fill = m ? m.color : '#1E293B';
+      const stroke = isBad ? '#EF4444' : (m ? m.hi : '#64748B');
+      out += `<g class="svg-slot" data-slot="${s.id}" tabindex="0" role="button" aria-label="Positie ${s.id}: ${m ? m.label + ' met ' + item.coupling : 'leeg'}">`;
+      out += `<rect x="${s.x}" y="${s.y-30}" width="120" height="60" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isBad ? 3.2 : 2}" stroke-dasharray="${m ? '' : '6 4'}" filter="url(#g2-sh)"/>`;
+      if (m) {
+        out += `<rect x="${s.x+6}" y="${s.y-24}" width="108" height="8" rx="4" fill="${m.hi}" opacity="0.32"/>`;
+        out += renderCouplingEnd(s.x + 2, s.y, item.coupling, m.color);
+        out += renderCouplingEnd(s.x + 118, s.y, item.coupling, m.color);
+      }
+      out += `<text x="${s.x+60}" y="${s.y-5}" text-anchor="middle" font-size="12" font-weight="700" fill="${m ? '#FFFFFF' : '#CBD5E1'}">${s.id}${m ? ' · ' + m.code : ' (leeg)'}</text>`;
+      out += `<text x="${s.x+60}" y="${s.y+14}" text-anchor="middle" font-size="10.5" fill="${m ? '#F8FAFC' : '#94A3B8'}">${m ? item.coupling + '-koppeling' : 'Plaats module'}</text>`;
+      if (isBad) {
+        out += `<circle cx="${s.x+16}" cy="${s.y+38}" r="5" fill="#38BDF8" class="leak-anim"/>`;
+        out += `<circle cx="${s.x+104}" cy="${s.y+38}" r="5" fill="#38BDF8" class="leak-anim"/>`;
+        out += `<rect x="${s.x+24}" y="${s.y+34}" width="72" height="19" rx="4" fill="#FEE2E2" stroke="#B91C1C"/>`;
+        out += `<text x="${s.x+60}" y="${s.y+47}" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C">⚠ LEK!</text>`;
+      }
+      out += '</g>';
+    });
+
+    const vCol = state.simState === 'blocked' ? '#EF4444' : (state.simState === 'ok' ? '#22C55E' : '#FDE047');
+    out += `<g class="svg-slot" id="g2-valve" tabindex="0" role="button" aria-label="Richtingsklep staat op ${state.valveDir === 'right' ? 'rechts' : 'links'}, klik om te draaien">`;
+    out += `<rect x="546" y="156" width="96" height="64" rx="9" fill="#0F172A" stroke="${vCol}" stroke-width="2.4" filter="url(#g2-sh)"/>`;
+    out += `<text x="594" y="173" text-anchor="middle" font-size="9.5" font-weight="700" fill="#CBD5E1">RICHTINGSKLEP</text>`;
+    out += `<circle cx="594" cy="197" r="16" fill="#1E293B" stroke="${vCol}" stroke-width="2"/>`;
+    out += `<text x="594" y="203" text-anchor="middle" font-size="18" font-weight="700" fill="${vCol}">${state.valveDir === 'right' ? '→' : '←'}</text>`;
+    if (state.simState === 'blocked') {
+      out += `<rect x="542" y="224" width="104" height="20" rx="4" fill="#FEE2E2" stroke="#B91C1C"/><text x="594" y="238" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">✕ BLOKKADE</text>`;
+    }
+    out += '</g>';
+
+    // 4 Beugelpunten (C1-C3 required, C4 distractor on flex bend!)
+    v.clips.forEach(c => {
+      const locked = !!state.clips[c.id];
+      const isTension = c.id === 'C4' && state.simState === 'tension';
+      const bg = isTension ? '#FEE2E2' : (locked ? '#15803D' : '#FEF3C7');
+      const st = isTension ? '#DC2626' : (locked ? '#86EFAC' : '#D97706');
+      const tc = isTension ? '#991B1B' : (locked ? '#FFFFFF' : '#78350F');
+      out += `<g class="svg-slot" data-clip="${c.id}" tabindex="0" role="button" aria-label="${c.label}: ${locked ? 'vastgeklemd' : 'vrij'}">`;
+      out += `<rect x="${c.x-16}" y="${c.y-25}" width="32" height="50" rx="6" fill="${bg}" stroke="${st}" stroke-width="${isTension ? 3 : 2}" filter="url(#g2-sh)"/>`;
+      out += `<path d="M ${c.x-8} ${c.y-8} A 8 8 0 0 1 ${c.x+8} ${c.y-8}" fill="none" stroke="${tc}" stroke-width="2.4"/>`;
+      out += `<text x="${c.x}" y="${c.y+6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${tc}">${c.id}</text>`;
+      out += `<text x="${c.x}" y="${c.y+19}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${tc}">${isTension ? '✕' : (locked ? '✓' : 'VRIJ')}</text>`;
+      out += '</g>';
+    });
+
+    svg.innerHTML = out;
+    const sw = svg.querySelector('#g2-svg-switch');
+    if (sw) {
+      sw.addEventListener('click', () => { if (!state.mountMode) setMountSafe(); else runSimulation(); });
+      sw.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!state.mountMode) setMountSafe(); else runSimulation(); } });
+    }
+    svg.querySelectorAll('[data-slot]').forEach(el => {
+      const sid = el.dataset.slot;
+      el.addEventListener('click', () => placeInSlot(sid));
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); placeInSlot(sid); } });
+      el.addEventListener('dragover', e => e.preventDefault());
+      el.addEventListener('drop', e => { e.preventDefault(); const pId = e.dataTransfer.getData('text/plain'); if (pId) placeInSlot(sid, pId); });
+    });
+    svg.querySelectorAll('[data-clip]').forEach(el => {
+      const cid = el.dataset.clip;
+      el.addEventListener('click', () => toggleClip(cid));
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleClip(cid); } });
+    });
+    const valveEl = svg.querySelector('#g2-valve');
+    if (valveEl) {
+      valveEl.addEventListener('click', flipValve);
+      valveEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipValve(); } });
+    }
+  }
+
+  function render() {
+    const v = VARIANTS[vIdx];
+    root.innerHTML = `
+      <div class="task-bar">
+        <div class="task-top">
+          <div>
+            <div class="meta-row" style="margin-bottom:3px;">
+              <span class="tag">P1/P2 (25350 / 25835) · B1-K1-W3/W4 (p. 12–13)</span>
+              <span class="tag">${U.esc(v.code)}</span>
+              <span class="tag">Richttijd: 6–10 min</span>
+            </div>
+            <h2 class="task-heading">Oefening 2 · Modulair Montagebord Koppelen</h2>
+            <p class="task-brief">${U.esc(v.brief)}</p>
+          </div>
+          <div class="stat-strip">
+            <span class="stat-pill" id="g2-prog">Status: Bezig</span>
+            <span class="stat-pill" id="g2-errors">Fouten: 0</span>
+            <button type="button" class="btn btn-sm" id="g2-help-btn" aria-expanded="false">ℹ Stappenplan</button>
+            <button type="button" class="btn btn-sm" id="g2-reset">↻ Opnieuw</button>
+          </div>
+        </div>
+        <div class="safety-strip is-safe" id="g2-safety">
+          <span>🛡 <strong>Veiligheid:</strong> monteer alléén in stand <strong>MONTAGE (VEILIG)</strong>. Alle 5 posities en rechte U-beugels (C1–C3) vast; flexibele bocht C4 vrij laten.</span>
+          <button type="button" class="btn btn-sm" id="g2-mode-btn">✓ Stand: MONTAGE (VEILIG)</button>
+        </div>
+        <div class="help-panel" id="g2-help" hidden>
+          <strong>Kort stappenplan:</strong>
+          <ol>
+            <li>Kies in de gereedschapsbak <strong>1) Leidingmodule</strong> én <strong>2) Koppelingstype</strong> (Ø15 → Klik-ring, Ø22 → Klemmoer, Ø40 → Mofkraag) en klik op <code>S1–S5</code>.</li>
+            <li>Draai de <strong>Richtingsklep</strong> in stroomrichting <code>${v.flowDir === 'right' ? '→' : '←'}</code>.</li>
+            <li>Klem alleen de rechte beugels <strong>C1–C3</strong> vast (laat flex-bocht <strong>C4</strong> vrij!) en start de proefstroming.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="work-grid">
+        <div class="stack">
+          <div class="card">
+            <div id="g2-fb" class="feedback-box" role="status" aria-live="polite">
+              <span class="fb-icon" aria-hidden="true">ℹ</span>
+              <div>Kies eerst een <strong>leidingmodule</strong> én het passende <strong>koppelingstype</strong>, klik op S1–S5, beugel spanningsvrij en draai de klep.</div>
+            </div>
+            <div class="tool-rack" role="toolbar" aria-label="Leidingmodule kiezen">
+              <span class="tool-rack-label">1. Leiding:</span>
+              ${PIPES.map(p => `<button type="button" class="btn-tool ${state.selectedPipe===p.id?'active':''}" data-pipe="${p.id}" draggable="true">${U.toolIcon(p.icon)} ${U.esc(p.label)}</button>`).join('')}
+            </div>
+            <div class="tool-rack" role="toolbar" aria-label="Koppelingstype kiezen" style="background:#273449;">
+              <span class="tool-rack-label">2. Koppeling:</span>
+              ${COUPLINGS.map(c => `<button type="button" class="btn-tool ${state.selectedCoupling===c.id?'active':''}" data-coup="${c.id}">${U.esc(c.label)}</button>`).join('')}
+            </div>
+            <div class="board-wrap">
+              <svg id="g2-svg" class="board-svg" viewBox="0 0 660 356" role="group" aria-label="Prefab montagebord met S1 tot S5, beugelpunten C1 tot C4 en richtingsklep"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="clipboard-card">
+            <h3 class="card-title">📋 Stuklijst (zonder koppelingskeuze)</h3>
+            <table class="data-table" style="margin-bottom:8px;">
+              <thead><tr><th>Positie</th><th>Leiding &amp; diameter</th></tr></thead>
+              <tbody>
+                ${v.slots.map(s => `<tr><td><strong>${s.id}</strong></td><td>${U.esc(s.spec)}</td></tr>`).join('')}
+                <tr><td><strong>Richtingsklep</strong></td><td>Pijl naar <strong>${v.flowDir === 'right' ? 'RECHTS (→)' : 'LINKS (←)'}</strong></td></tr>
+                <tr><td><strong>Beugeling</strong></td><td>Rechte secties borgen · flex-bocht vrij</td></tr>
+              </tbody>
+            </table>
+            <div style="font-size:0.81rem;color:var(--text-muted);"><strong>Koppelingsregel:</strong> kies zelf het passende type per diameter (zie Vaktaal indien nodig).</div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">▶ Proefstroming &amp; Voortgang</h3>
+            <ul class="checklist" id="g2-chk" style="margin-bottom:10px;"></ul>
+            <div class="toolbar">
+              <button type="button" class="btn btn-primary" id="g2-run">▶ Proefstroming testen</button>
+              <button type="button" class="btn btn-sm" id="g2-dry" title="Optionele voorcontrole — telt niet mee">🔍 Proefblik</button>
+              <button type="button" class="btn btn-sm" id="g2-hint-btn">? Hint</button>
+              <button type="button" class="btn btn-sm" id="g2-gloss-btn" aria-expanded="false">📖 Vaktaal</button>
+            </div>
+            <div id="g2-hint-box" class="help-panel" style="margin-top:8px;" hidden>
+              <strong>Hint:</strong> ${U.esc(v.hintText)}
+            </div>
+            <div id="g2-gloss-box" class="help-panel" style="margin-top:8px;" hidden>
+              <strong>Vaktaal bij Oefening 2:</strong>
+              <div class="glossary-list">${GLOSSARY.map(([t, d]) => `<div class="glossary-item"><strong>${U.esc(t)}:</strong> ${U.esc(d)}</div>`).join('')}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    root.querySelectorAll('[data-pipe]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedPipe = btn.dataset.pipe;
+        U.playTone('click');
+        root.querySelectorAll('[data-pipe]').forEach(b => b.classList.toggle('active', b.dataset.pipe === state.selectedPipe));
+      });
+      btn.addEventListener('dragstart', e => {
+        state.selectedPipe = btn.dataset.pipe;
+        e.dataTransfer.setData('text/plain', btn.dataset.pipe);
+      });
+    });
+    root.querySelectorAll('[data-coup]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedCoupling = btn.dataset.coup;
+        U.playTone('click');
+        root.querySelectorAll('[data-coup]').forEach(b => b.classList.toggle('active', b.dataset.coup === state.selectedCoupling));
+      });
+    });
+
+    root.querySelector('#g2-mode-btn').addEventListener('click', setMountSafe);
+    root.querySelector('#g2-run').addEventListener('click', runSimulation);
+    root.querySelector('#g2-dry').addEventListener('click', dryInspect);
+    root.querySelector('#g2-hint-btn').addEventListener('click', () => { state.hintOpen = !state.hintOpen; root.querySelector('#g2-hint-box').hidden = !state.hintOpen; });
+    root.querySelector('#g2-gloss-btn').addEventListener('click', () => { state.glossOpen = !state.glossOpen; root.querySelector('#g2-gloss-box').hidden = !state.glossOpen; root.querySelector('#g2-gloss-btn').setAttribute('aria-expanded', String(state.glossOpen)); });
+    root.querySelector('#g2-help-btn').addEventListener('click', () => { state.helpOpen = !state.helpOpen; root.querySelector('#g2-help').hidden = !state.helpOpen; root.querySelector('#g2-help-btn').setAttribute('aria-expanded', String(state.helpOpen)); });
+    root.querySelector('#g2-reset').addEventListener('click', () => { U.playTone('click'); initVariant(U.nextVariantIndex(vIdx, VARIANTS.length)); });
+
+    renderBoard();
+    updateChecklist();
+    updateStats();
+  }
+
+  initVariant(0);
+};
+
+(function () {
+  window.KD23333.detectEmbed();
+  const sBtn = document.getElementById('sound-toggle');
+  if (sBtn) sBtn.addEventListener('click', () => window.KD23333.toggleSound(sBtn));
+  window.KD23333_GAMES['game2'](document.getElementById('game-root'), {});
+})();
+  </script>
+</body>
+</html>
